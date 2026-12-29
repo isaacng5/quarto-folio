@@ -1,12 +1,40 @@
 # folio
 
-`folio` is a Quarto format for HTML documents. You write your `.qmd` or `.Rmd` exactly as before, and the page comes out easier to read and easier to move around.
+**A Quarto template for reports, papers and analyses that are easy to read and easy to move around.**
 
-**[See the live demo](https://isaacng5.github.io/folio/)**
+Write your `.qmd` or `.Rmd` exactly as before. folio turns it into a web page with the contents on one side, every figure and table on the other, and light, dark and paper colours to read it in.
 
-[![A folio document in paper mode](screenshots/folio-paper.png)](https://isaacng5.github.io/folio/)
+[![folio in use: scrolling, jumping to a figure, switching colours and hiding the side panels](screenshots/folio-demo.gif)](https://isaacng5.github.io/quarto-folio/)
 
-What it adds to the HTML:
+**[Open the live demo](https://isaacng5.github.io/quarto-folio/)**
+
+## Get started
+
+You need [Quarto](https://quarto.org/docs/get-started/) 1.4 or later.
+
+To start a new document from the template:
+
+```bash
+quarto use template isaacng5/quarto-folio
+```
+
+To add folio to a project you already have:
+
+```bash
+quarto add isaacng5/quarto-folio
+```
+
+Then set the format in your YAML header:
+
+```yaml
+format: folio-html
+```
+
+Render as you normally would, with `quarto render paper.qmd` (or `paper.Rmd`) or the Render button in RStudio or Positron. The Knit button for `.Rmd` uses R Markdown rather than Quarto, so it will not pick up folio.
+
+Both commands put the extension in an `_extensions` folder inside your project. If you use version control, commit that folder too.
+
+## What it adds
 
 - The title stays pinned to the top, with a thin bar that fills as you read.
 - Contents sit on the left. Every figure and table is listed on the right with a small thumbnail, and clicking one takes you straight to it.
@@ -19,39 +47,11 @@ What it adds to the HTML:
 
 PDF and Word are left alone. `folio-pdf` and `folio-docx` are plain Quarto output.
 
-## Installation
+## Three ways to read
 
-```bash
-quarto add isaacng5/folio
-```
-
-This puts the extension in an `_extensions` folder inside your project. If you use version control, commit that folder too.
-
-## Updating
-
-Installed copies do not update themselves. Each project keeps the version it was given until you run:
-
-```bash
-quarto update isaacng5/folio
-```
-
-Then render again. Documents you have already rendered keep the look they were built with.
-
-## Usage
-
-Set the format in the YAML header:
-
-```yaml
-format: folio-html
-```
-
-Then render as you normally would, with `quarto render paper.qmd` (or `paper.Rmd`) or the Render button in RStudio or Positron. The Knit button for `.Rmd` uses R Markdown rather than Quarto, so it will not pick up folio.
-
-To start a new document from the example instead:
-
-```bash
-quarto use template isaacng5/folio
-```
+| Light | Dark | Paper |
+|:---:|:---:|:---:|
+| [![A folio document in light mode](screenshots/folio-light.png)](screenshots/folio-light.png) | [![A folio document in dark mode](screenshots/folio-dark.png)](screenshots/folio-dark.png) | [![A folio document in paper mode](screenshots/folio-paper.png)](screenshots/folio-paper.png) |
 
 ## Options
 
@@ -65,11 +65,19 @@ quarto use template isaacng5/folio
 
 Everything else from Quarto's HTML format still works. folio only changes a few defaults (contents on the left, the title banner, lightbox, and `df-print: kable`), and you can override any of them in your own header, for example `title-block-banner: false`.
 
+## Updating
+
+Installed copies do not update themselves. Each project keeps the version it was given until you run:
+
+```bash
+quarto update isaacng5/quarto-folio
+```
+
+Then render again. Documents you have already rendered keep the look they were built with.
+
 ## Example
 
-[`template.qmd`](template.qmd) is a short analysis of New York's ozone readings from the summer of 1973, using the `airquality` data that ships with R. It shows every part of the format: figures, tables, the side panels and all three colour modes.
-
-![The same document in dark mode](screenshots/folio-dark.png)
+[`template.qmd`](template.qmd) is a short analysis of New York's ozone readings from the summer of 1973, using the `airquality` data that ships with R. It shows every part of the format: figures, tables, the side panels and all three colour modes. The [live demo](https://isaacng5.github.io/quarto-folio/) is that same file, rendered.
 
 ## Licence
 
