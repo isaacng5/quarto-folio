@@ -1,6 +1,6 @@
 title: Folio
 author: Isaac Ng
-version: 1.0.0
+version: 1.1.0
 quarto-required: ">=1.4.0"
 contributes:
   formats:
@@ -16,7 +16,6 @@ contributes:
       df-print: kable
       fig-cap-location: bottom
       tbl-cap-location: top
-      smooth-scroll: true
       anchor-sections: false
       code-copy: true
       highlight-style: github

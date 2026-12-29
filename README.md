@@ -8,8 +8,10 @@ What it adds to the HTML:
 
 - The title stays pinned to the top, with a thin bar that fills as you read.
 - Contents sit on the left. Every figure and table is listed on the right with a small thumbnail, and clicking one takes you straight to it.
-- Each side has a button to hide it, and the text widens into the space.
-- One button cycles between light, dark and paper colours. The page remembers the reader's choice.
+- Each side has a button to hide it, and the text widens into the space. On a smaller window the panels tuck themselves away, and on a phone they open over the page.
+- The page keeps your place when you resize the window or hide a panel.
+- Links to a figure inside a closed tab or a folded callout open it for you.
+- One button cycles between light, dark and paper colours. The page remembers the reader's choice, and always prints in the light colours.
 - Data frames print as clean tables on their own, so there is no need to call `kable()`.
 - Quarto's own title banner and lightbox are switched on, so figures open full size when clicked.
 
@@ -51,7 +53,7 @@ quarto use template isaacng5/folio
 
 ## Options
 
-- `folio-mode`: the colours a reader sees first. `light` (the default), `dark` or `paper`. Readers can still switch, and their choice wins.
+- `folio-mode`: the colours a reader sees first. `light` (the default), `dark`, `paper`, or `auto` to follow the reader's own system setting. Readers can still switch, and their choice wins.
 - **Captions**: the first sentence of a figure or table caption becomes its title in the side panel, and the rest shows as the caption.
 
   ```r

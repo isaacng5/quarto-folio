@@ -24,7 +24,11 @@ $link-color: #0E0E0C;
   --folio-banner-title: #0E0E0C;
   --folio-ease: cubic-bezier(.2, .7, .2, 1);
   --folio-serif: "Literata", Georgia, "Times New Roman", serif;
+  --folio-site: 0px;
+  --folio-top: calc(var(--folio-site) + 60px);
 }
+/* Dark and paper are screen only, so a page always prints in the light colours. */
+@media screen {
 :root[data-mode="paper"] {
   --folio-bg: #F3EFE7;
   --folio-bg-2: #EBE6DB;
@@ -56,8 +60,10 @@ $link-color: #0E0E0C;
   --folio-banner-ink: #D3CEC3;
   --folio-banner-title: #9CCBAE;
 }
+}
 
-html { scrollbar-width: none; overflow-anchor: none; }
+html { scrollbar-width: none; }
+html.folio-holding { overflow-anchor: none; }
 html::-webkit-scrollbar { display: none; width: 0; }
 body {
   --bs-body-bg: var(--folio-bg);
@@ -72,12 +78,13 @@ body {
 .sidebar, #quarto-margin-sidebar, #quarto-sidebar-toc-left { background: transparent; }
 #quarto-margin-sidebar { z-index: 2 !important; }
 .folio-bar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 1050; height: 60px;
+  position: fixed; top: var(--folio-site); left: 0; right: 0; z-index: 1050; height: 60px;
   display: flex; align-items: center; gap: 10px;
   padding: 0 clamp(12px, 2.4vw, 34px);
   background: var(--folio-bg); border-bottom: 1px solid transparent;
-  transition: background-color .3s ease, border-color .2s ease;
+  transition: background-color .3s ease, border-color .2s ease, top .2s linear;
 }
+.headroom--unpinned + .folio-bar { top: 0; }
 .folio-bar.is-scrolled { border-bottom-color: var(--folio-line-2); }
 .folio-bar__title {
   flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
@@ -86,11 +93,11 @@ body {
 .folio-bar__title:hover { color: var(--folio-accent); }
 body.folio-has-bar { padding-top: 60px; }
 body.folio-has-bar #quarto-content { margin-top: 24px; }
-body.folio-has-bar .sidebar, body.folio-has-bar #quarto-margin-sidebar, body.folio-has-bar #quarto-sidebar-toc-left {
-  top: 84px !important; max-height: calc(100vh - 100px);
+body.folio-has-bar.folio-in-site #quarto-content { margin-top: 84px; }
+body.folio-has-bar :is(#quarto-sidebar, #quarto-margin-sidebar, #quarto-sidebar-toc-left) {
+  top: calc(var(--folio-top) + 24px) !important; max-height: calc(100vh - var(--folio-top) - 40px);
 }
-html { scroll-padding-top: 84px; }
-main.content :is(h2, h3, h4, .quarto-float) { scroll-margin-top: 84px; }
+html { scroll-padding-top: calc(var(--folio-top) + 16px); }
 
 .folio-progress {
   position: absolute; left: 0; top: 100%; z-index: 1;
@@ -106,7 +113,7 @@ main.content :is(h2, h3, h4, .quarto-float) { scroll-margin-top: 84px; }
 .folio-btn:hover { color: var(--folio-ink); background: var(--folio-line-2); }
 .folio-btn:focus-visible { outline: 2px solid var(--folio-accent-2); outline-offset: 1px; }
 .folio-btn svg { width: 18px; height: 18px; }
-.folio-btn[aria-pressed="true"] { color: var(--folio-ink); }
+.folio-btn[aria-expanded="false"] { color: var(--folio-ink); }
 #title-block-header { margin-bottom: 28px; }
 .quarto-title-banner {
   background: var(--folio-banner) !important; color: var(--folio-banner-ink) !important;
@@ -134,12 +141,12 @@ main.content :is(h2, h3, h4, .quarto-float) { scroll-margin-top: 84px; }
 .quarto-categories .quarto-category { display: inline-flex; align-items: center; line-height: 1.2; }
 main.content h3 { color: var(--folio-accent); }
 main.content li::marker { color: var(--folio-accent); }
-main.content a {
+main.content a:where(:not(.btn)) {
   color: var(--folio-ink); text-decoration: underline; text-decoration-color: var(--folio-accent-2);
   text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   transition: color .15s, background-size .3s var(--folio-ease);
 }
-main.content a:hover { color: var(--folio-accent); }
+main.content a:where(:not(.btn)):hover { color: var(--folio-accent); }
 main.content a[href^="#"] {
   background: linear-gradient(var(--folio-accent-3), var(--folio-accent-3)) no-repeat 0 100% / 0% 100%;
 }
@@ -165,7 +172,6 @@ main.content a[href^="#"]:hover { background-size: 100% 100%; }
 .folio-panel-head .folio-btn svg { width: 16px; height: 16px; }
 #TOC ul { border-left: none !important; padding-left: 0; }
 #TOC ul ul { padding-left: 12px; }
-#TOC ul.collapse { display: block; height: auto !important; visibility: visible; }
 #TOC .nav-link, #TOC a {
   display: block; font-size: 14.5px; line-height: 1.35; color: var(--folio-ink-2) !important;
   padding: 6px 12px !important; margin: 0 0 1px; border-radius: 8px; border-left: none !important;
@@ -213,11 +219,17 @@ body {
   --folio-gl: var(--folio-gw);
   --folio-gr: var(--folio-gw);
 }
-body.folio-hide-left { --folio-l: 0px; --folio-gl: 0px; }
-body.folio-hide-right { --folio-r: 0px; --folio-gr: 0px; }
+body:is(.folio-hide-left, .folio-no-left) { --folio-l: 0px; --folio-gl: 0px; }
+body:is(.folio-hide-right, .folio-no-right) { --folio-r: 0px; --folio-gr: 0px; }
+/* Margin notes live in the right column, so on a wide screen it stays open for them. */
+@media (min-width: 1180px) {
+  body.folio-has-notes { --folio-r: var(--folio-rw); --folio-gr: var(--folio-gw); }
+}
 
-body #quarto-content.page-columns.toc-left,
-body:not(.floating):not(.docked) #quarto-content.page-columns.toc-left {
+/* Quarto nests this grid inside itself whenever a page has notes or wide blocks.
+   Every level needs the same columns or they fall out of line. */
+body:not(.floating):not(.docked) #quarto-content.page-columns,
+body:not(.floating):not(.docked) #quarto-content .page-columns {
   grid-template-columns:
     [screen-start] var(--folio-pad)
     [screen-start-inset page-start page-start-inset] var(--folio-l)
@@ -227,14 +239,14 @@ body:not(.floating):not(.docked) #quarto-content.page-columns.toc-left {
     [body-end body-end-outset] var(--folio-r)
     [page-end-inset page-end screen-end-inset] var(--folio-pad)
     [screen-end];
-  max-width: 1800px; margin-left: auto; margin-right: auto;
   transition: grid-template-columns .4s var(--folio-ease);
 }
+body:not(.floating):not(.docked) #quarto-content.page-columns { max-width: 1800px; margin-left: auto; margin-right: auto; }
 #quarto-sidebar-toc-left, #quarto-margin-sidebar { display: block !important; min-width: 0; }
 #quarto-sidebar-toc-left nav#TOC { display: block !important; }
 #quarto-sidebar-toc-left > * { min-width: calc(var(--folio-lw) - 8px); }
 #quarto-margin-sidebar > * { min-width: calc(var(--folio-rw) - 8px); }
-body.folio-no-anim #quarto-content, body.folio-no-anim #quarto-sidebar-toc-left, body.folio-no-anim #quarto-margin-sidebar { transition: none !important; }
+body.folio-no-anim #quarto-content, body.folio-no-anim #quarto-content .page-columns, body.folio-no-anim #quarto-sidebar-toc-left, body.folio-no-anim #quarto-margin-sidebar { transition: none !important; }
 
 #quarto-sidebar-toc-left, #quarto-margin-sidebar {
   transition: opacity .3s ease .08s, transform .4s var(--folio-ease), visibility 0s linear 0s;
@@ -247,10 +259,43 @@ body.folio-hide-right #quarto-margin-sidebar {
 body.folio-hide-left #quarto-sidebar-toc-left { transform: translateX(-18px); }
 body.folio-hide-right #quarto-margin-sidebar { transform: translateX(18px); }
 
+/* The small menu Quarto swaps in when a wide block or a note needs a panel's space. */
+#quarto-content .quarto-sidebar-toggle { background: var(--folio-panel); border-color: var(--folio-line); border-radius: 0 0 10px 10px; }
+#quarto-content .quarto-sidebar-toggle-title { color: var(--folio-muted); font-weight: 600; border-color: var(--folio-line) !important; }
+#quarto-content .quarto-sidebar-toggle-icon { color: var(--folio-muted); }
+#quarto-content .quarto-sidebar-toggle-contents { background: var(--folio-panel); padding: 0 6px; }
+#quarto-content .quarto-sidebar-toggle.expanded .quarto-sidebar-toggle-contents { padding: 8px 6px; }
+#quarto-content .quarto-sidebar-toggle-contents .folio-panel-head { display: none; }
+body.folio-hide-left #quarto-lefttoc-toggle, body.folio-hide-right #quarto-toc-toggle { display: none; }
+
+/* Middle widths: one panel at a time, and margin notes join the text. */
+@media screen and (max-width: 1179.98px) {
+  body:not(.folio-has-bar) { --folio-r: 0px; --folio-gr: 0px; }
+  body:not(.folio-has-bar) #quarto-margin-sidebar { visibility: hidden; }
+  #quarto-content :is(.column-margin, .margin-caption, div.aside, aside:not(.footnotes):not(.sidebar)) { grid-column: body-content-start / body-content-end !important; }
+}
+/* Narrow: the panels open over the page instead of squeezing it. */
+@media screen and (max-width: 899.98px) {
+  body, body.folio-has-bar { --folio-l: 0px; --folio-r: 0px; --folio-gl: 0px; --folio-gr: 0px; }
+  body:not(.folio-has-bar) #quarto-sidebar-toc-left { visibility: hidden; }
+  body #quarto-content :is(#quarto-sidebar-toc-left, #quarto-margin-sidebar) {
+    position: fixed; top: var(--folio-top) !important; bottom: 0; z-index: 1040 !important;
+    width: min(320px, 86vw); max-height: none; padding: 20px 14px 32px;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--folio-bg); box-shadow: 0 24px 60px rgba(0, 0, 0, .22);
+  }
+  #quarto-content #quarto-sidebar-toc-left { left: 0; right: auto; }
+  #quarto-content #quarto-margin-sidebar { right: 0; left: auto; }
+  body.folio-hide-left #quarto-sidebar-toc-left, body.folio-hide-right #quarto-margin-sidebar { box-shadow: none; }
+  #quarto-content :is(#quarto-sidebar-toc-left, #quarto-margin-sidebar) > * { min-width: 0; opacity: 1 !important; pointer-events: auto !important; }
+  #quarto-margin-sidebar .folio-rail { max-height: none; }
+  .quarto-sidebar-toggle { display: none !important; }
+}
+
 main.content table.table {
   --bs-table-striped-bg: transparent; --bs-table-bg: transparent; --bs-table-hover-bg: var(--folio-line-2);
   --bs-table-color: var(--folio-ink); --bs-table-striped-color: var(--folio-ink);
-  width: 100%; border-collapse: collapse; border-top: 1px solid var(--folio-line);
+  width: 100%; border-collapse: collapse; border-color: var(--folio-line); border-top: 1px solid var(--folio-line);
   color: var(--folio-ink); font-variant-numeric: tabular-nums;
 }
 main.content table.table > :not(caption) > * > * {
@@ -259,29 +304,101 @@ main.content table.table > :not(caption) > * > * {
 }
 main.content table.table thead th { font-weight: 700; color: var(--folio-accent); border-bottom: 1.5px solid var(--folio-accent); }
 main.content table.table tbody tr:hover > * { background: var(--folio-line-2); }
+main.content table.table caption { color: var(--folio-muted); text-align: left; }
 .quarto-float { margin: 8px 0 36px; }
-.quarto-figure img, .cell-output-display img { border-radius: 12px; }
+.quarto-layout-panel .quarto-float { margin-bottom: 8px; }
+.quarto-figure img, .cell-output-display img, .plotly.html-widget { border-radius: 12px; }
+.plotly.html-widget { overflow: hidden; }
 figcaption, .figure-caption, .quarto-float-caption { color: var(--folio-muted) !important; }
 main.content figcaption.quarto-float-caption { text-align: left !important; }
-.quarto-float figure { border-radius: 14px; }
-.quarto-float.folio-flash figure { animation: folio-flash 1.4s var(--folio-ease); }
+.folio-flash { border-radius: 14px; animation: folio-flash 1.4s var(--folio-ease); }
 @keyframes folio-flash { 0% { box-shadow: 0 0 0 6px var(--folio-accent-3); } 100% { box-shadow: 0 0 0 6px transparent; } }
+
+/* ---- Surfaces Quarto paints in fixed greys, repainted to follow the mode ---- */
 div.sourceCode, pre.sourceCode { background: var(--folio-panel) !important; }
-pre.sourceCode code { color: var(--folio-ink); }
+div.sourceCode, pre.sourceCode, pre, .tab-content, .callout.callout, h2, #quarto-appendix.default,
+#quarto-appendix.default :is(.quarto-appendix-bibtex, .quarto-appendix-citeas) { border-color: var(--folio-line); }
+main.content pre { color: var(--folio-ink); }
+main.content pre a:where(:not(.code-annotation-anchor)) { color: inherit; text-decoration: none; }
+main.content :not(pre) > code:not(.sourceCode) { background-color: var(--folio-bg-2); }
+main.content :is(.header-section-number, details > summary, .blockquote, .column-margin, .margin-caption, aside, div.aside) { color: var(--folio-muted); }
+#TOC .header-section-number { color: var(--folio-muted); }
+#TOC a.active .header-section-number { color: inherit; }
+main.content blockquote { border-left-color: var(--folio-line); }
+#quarto-appendix.default { background-color: transparent; }
+main.content .nav-tabs {
+  --bs-nav-tabs-border-color: var(--folio-line);
+  --bs-nav-tabs-link-hover-border-color: var(--folio-line-2) var(--folio-line-2) var(--folio-line);
+  --bs-nav-tabs-link-active-color: var(--folio-ink); --bs-nav-tabs-link-active-bg: var(--folio-bg);
+  --bs-nav-tabs-link-active-border-color: var(--folio-line) var(--folio-line) var(--folio-bg);
+}
+main.content .nav-tabs a { text-decoration: none; }
+main.content .nav-tabs a:not(.active) { color: var(--folio-muted); }
+.code-tools-button { color: var(--folio-muted); }
+.quarto-title-banner .code-tools-button, .quarto-title-banner .code-tools-button:hover { color: var(--folio-banner-ink); }
+.quarto-title-banner .code-tools-button > .bi::before { filter: brightness(0); opacity: .65; }
+kbd, .kbd { color: var(--folio-ink); background-color: var(--folio-bg-2); border-color: var(--folio-line); }
+.code-annotation-gutter-bg { background-color: var(--folio-panel); }
+.code-annotation-gutter { background-color: var(--folio-line-2); }
+dl.code-annotation-container-grid dt, code.sourceCode a.code-annotation-anchor { color: var(--folio-muted) !important; border-color: var(--folio-muted) !important; }
+.dropdown-menu {
+  --bs-dropdown-bg: var(--folio-panel); --bs-dropdown-color: var(--folio-ink); --bs-dropdown-border-color: var(--folio-line);
+  --bs-dropdown-link-color: var(--folio-ink); --bs-dropdown-link-hover-color: var(--folio-ink); --bs-dropdown-link-hover-bg: var(--folio-line-2);
+}
+.modal { --bs-modal-bg: var(--folio-bg); --bs-modal-color: var(--folio-ink); --bs-modal-header-border-color: var(--folio-line); --bs-modal-border-color: var(--folio-line); }
+
+@media screen {
+/* gt and DT set their own white backgrounds and dark text. Cells the author coloured keep their colours. */
+:root:is([data-mode="paper"], [data-mode="dark"]) {
+  .gt_table, .gt_table :is(thead, tbody, tfoot, tr, th, td):not([style*="color"]) {
+    background-color: transparent !important; color: var(--folio-ink) !important; border-color: var(--folio-line) !important;
+  }
+  .datatables { color: var(--folio-ink); }
+  .datatables :is(table.dataTable, th, td) { border-color: var(--folio-line) !important; }
+}
+:root:is([data-mode="paper"], [data-mode="dark"]) .quarto-title-banner .code-tools-button > .bi::before { filter: none; opacity: 1; }
+:root[data-mode="dark"] {
+  body { --bs-code-color: #D2A8FF; }
+  pre > code.sourceCode > span, pre > code.sourceCode { color: var(--folio-ink); }
+  code span:is(.kw, .cf, .bu, .at, .dt, .ex, .pp) { color: #FF9B94; }
+  code span:is(.st, .ch, .ss, .vs, .im) { color: #A5D6FF; }
+  code span:is(.dv, .bn, .fl, .cn, .sc) { color: #79C0FF; }
+  code span:is(.co, .an, .cv, .do, .in, .re) { color: var(--folio-muted); }
+  code span.fu { color: #D2A8FF; }
+  code span.va { color: #FFB27A; }
+  code span:is(.op, .ot) { color: var(--folio-ink); }
+  code span:is(.al, .er, .wa) { color: #FF8A8A; }
+  .callout.callout-style-default > .callout-header { background-color: rgba(236, 232, 223, .1); }
+  .callout-note.callout-style-default > .callout-header { background-color: rgba(13, 110, 253, .24); }
+  .callout-tip.callout-style-default > .callout-header { background-color: rgba(25, 135, 84, .3); }
+  .callout-warning.callout-style-default > .callout-header { background-color: rgba(255, 193, 7, .2); }
+  .callout-caution.callout-style-default > .callout-header { background-color: rgba(253, 126, 20, .22); }
+  .callout-important.callout-style-default > .callout-header { background-color: rgba(220, 53, 69, .26); }
+  .callout-toggle::before, .btn-close, .code-tools-button > .bi::before { filter: invert(1); }
+  mark { color: #0E0E0C; }
+  /* Plots saved without a background carry dark text, so give them paper to sit on. */
+  :is(.quarto-figure, .cell-output-display) img { background: #fff; }
+}
+}
 
 @media print {
-  .folio-bar, #quarto-margin-sidebar, #quarto-sidebar-toc-left { display: none !important; }
-  body { background: #fff !important; color: #000 !important; padding-top: 0 !important; }
+  .folio-bar, #quarto-margin-sidebar, #quarto-sidebar-toc-left, .quarto-sidebar-toggle, .code-copy-button { display: none !important; }
+  body { background: #fff !important; color: #000 !important; padding-top: 0 !important; transition: none; }
+  #quarto-content, #quarto-content .page-columns { display: block !important; max-width: none !important; margin: 0 !important; }
+  main.content :is(.cell-output-display, .kable-table, .folio-scroll) { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .quarto-title-banner { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .quarto-float, .callout, tr, img { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #quarto-content, #quarto-sidebar-toc-left, #quarto-margin-sidebar, main.content a, .quarto-float.folio-flash figure { transition: none !important; animation: none; }
+  body, .folio-bar, #quarto-content, #quarto-content .page-columns, #quarto-sidebar-toc-left, #quarto-margin-sidebar, main.content a, .folio-flash { transition: none !important; animation: none; }
 }
 
 #quarto-sidebar-toc-left, #quarto-margin-sidebar, #TOC, .folio-rail { scrollbar-width: none; -ms-overflow-style: none; }
 #quarto-sidebar-toc-left::-webkit-scrollbar, #quarto-margin-sidebar::-webkit-scrollbar, #TOC::-webkit-scrollbar, .folio-rail::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
-main.content .cell-output-display, main.content .kable-table { overflow-x: auto; scrollbar-width: none; }
-main.content .cell-output-display::-webkit-scrollbar, main.content .kable-table::-webkit-scrollbar { display: none; }
+main.content :is(.cell-output-display, .kable-table, .folio-scroll) { overflow-x: auto; scrollbar-width: none; }
+main.content :is(.cell-output-display, .kable-table, .folio-scroll)::-webkit-scrollbar { display: none; }
 main.content .folio-scroll-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 @media (max-width: 760px) {
   main.content table.table > :not(caption) > * > * { padding: 9px 8px; }

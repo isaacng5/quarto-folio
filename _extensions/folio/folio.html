@@ -1,6 +1,15 @@
 <script>
 (function () {
   var root = document.documentElement, body = document.body;
+  var main = document.getElementById('quarto-document-content');
+  if (!main) return;
+
+  // Breakpoints, kept in step with folio.scss.
+  // Wide: both panels. Middle: one at a time. Narrow: panels open over the page.
+  var WIDE = window.matchMedia('(min-width: 1180px)');
+  var NARROW = window.matchMedia('(max-width: 899.98px)');
+  var CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
   }
@@ -16,17 +25,18 @@
     expand: svg('<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>'),
     collapse: svg('<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>')
   };
-  function btn(key, icon, label) {
+  function btn(key, icon, text) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'folio-btn'; b.dataset.folio = key;
-    b.innerHTML = icon; b.title = label; b.setAttribute('aria-label', label);
+    b.innerHTML = icon; label(b, text);
     return b;
   }
   function label(b, text) { b.title = text; b.setAttribute('aria-label', text); }
+  function shown(el) { return el.getClientRects().length > 0; }
 
-  var main = document.getElementById('quarto-document-content');
+  // ---- Title block and bar ----
   var header = document.getElementById('title-block-header');
-  if (header && main && !main.contains(header)) {
+  if (header && !main.contains(header)) {
     header.classList.remove('page-columns', 'page-full', 'toc-left');
     header.querySelectorAll('.page-columns, .page-full').forEach(function (el) { el.classList.remove('page-columns', 'page-full'); });
     main.insertBefore(header, main.firstChild);
@@ -39,75 +49,152 @@
   bar.className = 'folio-bar';
   var leftBtn = leftPanel ? btn('left', ICON.left, 'Hide contents') : null;
   if (leftBtn) bar.appendChild(leftBtn);
-  var t = document.createElement('a');
-  t.className = 'folio-bar__title'; t.href = '#';
-  t.textContent = titleEl ? titleEl.textContent.trim() : document.title;
-  t.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  bar.appendChild(t);
+  var home = document.createElement('a');
+  home.className = 'folio-bar__title'; home.href = '#';
+  home.textContent = titleEl ? titleEl.textContent.trim() : document.title;
+  home.addEventListener('click', function (e) {
+    e.preventDefault(); release(); unpin();
+    window.scrollTo({ top: 0, behavior: ease() });
+  });
+  bar.appendChild(home);
   var prog = document.createElement('div');
   prog.className = 'folio-progress';
   bar.appendChild(prog);
-  body.insertBefore(bar, body.firstChild);
+
+  // In a website the bar sits under the site's own navigation instead of covering it.
+  var site = document.getElementById('quarto-header');
+  function fitSite() { if (site) root.style.setProperty('--folio-site', site.offsetHeight + 'px'); }
+  if (site) { site.parentNode.insertBefore(bar, site.nextSibling); body.classList.add('folio-in-site'); fitSite(); }
+  else body.insertBefore(bar, body.firstChild);
   body.classList.add('folio-has-bar');
 
-  var OFFSET = 76;
-  function goTo(el, hash) {
-    var top = window.scrollY + el.getBoundingClientRect().top - OFFSET;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-    if (hash) history.replaceState(null, '', hash);
+  function progress() {
+    var h = root.scrollHeight - window.innerHeight;
+    prog.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+    bar.classList.toggle('is-scrolled', window.scrollY > 8);
   }
-  var anchor = null;
-  function findAnchor() {
-    var els = main.querySelectorAll('h1, h2, h3, h4, p, li, .quarto-float, table, pre, .callout');
-    for (var i = 0; i < els.length; i++) {
-      var r = els[i].getBoundingClientRect();
-      if (r.height && r.bottom > 70) return { el: els[i], top: r.top };
+
+  // ---- Keeping the reader's place while the text reflows ----
+  // The spot is whatever sits on a line about a third of the way down the
+  // screen, plus how far through that element the line falls.
+  var LEAF = 'p, li, h1, h2, h3, h4, h5, h6, pre, tr, dt, dd, figcaption, caption, img, svg, canvas, iframe, .html-widget';
+  var spot = null, holdId = 0, holding = false;
+  function readingLine() { var o = offset(); return o + (window.innerHeight - o) * .3; }
+  function findSpot() {
+    if (window.scrollY < 8) return { top: true };
+    var y0 = readingLine();
+    for (var i = 0; i < 40; i++) {
+      var y = y0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 8;
+      var hits = document.elementsFromPoint(window.innerWidth / 2, y);
+      for (var j = 0; j < hits.length; j++) {
+        if (!main.contains(hits[j])) continue;
+        var el = hits[j].closest(LEAF);
+        if (!el || !main.contains(el)) continue;
+        var r = el.getBoundingClientRect();
+        if (r.height) return { el: el, part: (y - r.top) / r.height, y: y };
+      }
     }
     return null;
   }
-  function holdAnchor(a, ms) {
-    if (!a) return;
-    var until = performance.now() + ms;
+  function release() { holdId++; holding = false; root.classList.remove('folio-holding'); }
+  function hold(s, ms) {
+    release();
+    if (!s) return;
+    var id = holdId, until = performance.now() + ms;
+    holding = true;
+    root.classList.add('folio-holding');
     (function step() {
-      var d = a.el.getBoundingClientRect().top - a.top;
-      if (Math.abs(d) > 0.5) window.scrollBy({ top: d, behavior: 'instant' });
+      if (id !== holdId) return;
+      if (s.top) {
+        if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        var r = s.el.getBoundingClientRect();
+        var y = s.y < window.innerHeight * .9 ? s.y : readingLine();
+        var d = r.top + r.height * s.part - y;
+        if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: 'instant' });
+      }
       if (performance.now() < until) requestAnimationFrame(step);
+      else { release(); spot = findSpot(); }
     })();
   }
-  var anchorQueued = false;
-  window.addEventListener('scroll', function () {
-    if (anchorQueued) return;
-    anchorQueued = true;
-    requestAnimationFrame(function () { anchorQueued = false; anchor = findAnchor(); });
-  }, { passive: true });
 
-  function onScroll() {
-    var h = root.scrollHeight - window.innerHeight;
-    prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
-    bar.classList.toggle('is-scrolled', window.scrollY > 8);
+  // ---- In-page links: contents, figures, cross references, footnotes ----
+  function ease() { return CALM.matches ? 'instant' : 'smooth'; }
+  function offset() { return Math.round(bar.getBoundingClientRect().bottom) + 16; }
+  function find(hash) {
+    var id = (hash || '').slice(1), el = id && document.getElementById(id);
+    if (!id || el) return el || null;
+    try { return document.getElementById(decodeURIComponent(id)); } catch (e) { return null; }
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
+  // Open whatever the target is folded inside: a tab, a callout or a details block.
+  function reveal(el) {
+    for (var p = el; p && p !== main; p = p.parentElement) {
+      if (p.tagName === 'DETAILS') p.open = true;
+      if (p.classList.contains('tab-pane') && !p.classList.contains('active')) {
+        var tab = document.querySelector('[data-bs-toggle="tab"][data-bs-target="#' + p.id + '"]');
+        if (tab) tab.click();
+      }
+      if (p.classList.contains('callout-collapse') && !p.classList.contains('show')) {
+        p.classList.add('show');
+        var head = p.parentElement.querySelector('.callout-header');
+        if (head) { head.classList.remove('collapsed'); head.setAttribute('aria-expanded', 'true'); }
+      }
+    }
+  }
+  function goTo(el, hash) {
+    release();
+    reveal(el);
+    var to = (el.tagName === 'SECTION' && el.querySelector('h1, h2, h3, h4, h5, h6')) || el;
+    window.scrollTo({ top: Math.max(0, window.scrollY + to.getBoundingClientRect().top - offset()), behavior: ease() });
+    if (hash && hash !== location.hash) { try { history.pushState(null, '', hash); } catch (e) {} }
+    // Move keyboard focus too, as the browser would for an ordinary link.
+    if (!to.matches('a[href], button, input, [tabindex]')) {
+      to.tabIndex = -1;
+      to.addEventListener('blur', function () { to.removeAttribute('tabindex'); }, { once: true });
+    }
+    to.focus({ preventScroll: true });
+    if (el.matches('.quarto-float, .quarto-layout-panel, figure, table, .cell-output-display')) {
+      el.classList.remove('folio-flash'); void el.offsetWidth; el.classList.add('folio-flash');
+    }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.dataset.bsToggle) return;
+    var el = find(a.getAttribute('href'));
+    if (!el) return;
+    a.classList.add('noZensmooth');
+    e.preventDefault();
+    closeDrawer();
+    unpin();
+    tocLinks.forEach(function (l) { if (l.a === a) tocPin = l; });
+    railLinks.forEach(function (l) { if (l.a === a) railPin = l; });
+    goTo(el, a.hash);
+    spy();
+  });
+  function land() { var el = find(location.hash); if (el && !shown(el)) goTo(el); }
+  window.addEventListener('hashchange', land);
+
+  // ---- Contents ----
+  var tocLinks = [], railLinks = [], tocPin = null, railPin = null;
   var toc = document.getElementById('TOC');
   if (toc) {
+    // Quarto tracks the current section by toggling the same classes on scroll.
+    // Without this class it stands down and folio is the only one doing it.
+    toc.classList.remove('toc-active');
     toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
-      a.classList.add('noZensmooth');
-      a.addEventListener('click', function (e) {
-        var target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
-        if (!target) return;
-        e.preventDefault();
-        var heading = target.matches('section') ? target.querySelector('h1, h2, h3, h4, h5, h6') : null;
-        goTo(heading || target, a.getAttribute('href'));
-      });
+      var el = find(a.getAttribute('href'));
+      if (el) tocLinks.push({ a: a, el: (el.tagName === 'SECTION' && el.querySelector('h1, h2, h3, h4, h5, h6')) || el, on: a.classList.contains('active') });
     });
-    toc.querySelectorAll('ul.collapse').forEach(function (ul) { ul.classList.remove('collapse'); ul.classList.add('folio-sub'); });
+    toc.querySelectorAll('ul.collapse').forEach(function (ul) { ul.classList.remove('collapse'); });
     var tocTitle = document.getElementById('toc-title');
-    if (tocTitle && toc.querySelector('ul ul')) {
+    if (tocTitle) {
       var head = document.createElement('div');
       head.className = 'folio-panel-head';
       tocTitle.parentNode.insertBefore(head, tocTitle);
       head.appendChild(tocTitle);
+    }
+    if (tocTitle && toc.querySelector('ul ul')) {
       var foldBtn = btn('fold', ICON.collapse, 'Collapse all');
       head.appendChild(foldBtn);
       var setFold = function (on, save) {
@@ -116,93 +203,136 @@
         label(foldBtn, on ? 'Expand all' : 'Collapse all');
         if (save) store('folio-toc-collapsed', on ? '1' : '0');
       };
-      setFold(store('folio-toc-collapsed') === '1', false);
+      var folded = store('folio-toc-collapsed');
+      setFold(folded ? folded === '1' : Number(toc.dataset.tocExpanded || 99) <= 1, false);
       foldBtn.addEventListener('click', function () { setFold(!body.classList.contains('folio-toc-collapsed'), true); });
     }
   }
-  var numeric = /^[<>≤≥~±+\-−]?\s*[\d][\d.,]*\s*%?$|^[<>≤≥]\s*\.?\d[\d.,]*$/;
+
+  // ---- Tables ----
+  // Columns are counted by position, so a heading that spans two columns
+  // does not push the ones after it out of line.
+  function spread(row) {
+    var out = [];
+    [].forEach.call(row.cells, function (x) {
+      if (x.colSpan === 1) out.push(x); else for (var i = 0; i < x.colSpan; i++) out.push(null);
+    });
+    return out;
+  }
+  var numeric = /^[<>≤≥~±+\-−]?\s*(?:\d[\d.,]*|\.\d+)(?:e[+\-−]?\d+)?\s*%?$/i;
   main.querySelectorAll('table').forEach(function (table) {
-    var rows = table.tBodies.length ? table.tBodies[0].rows : [];
-    if (!rows.length) return;
-    var cols = rows[0].cells.length;
+    if (!table.tBodies.length || table.querySelector('[rowspan]:not([rowspan="1"])')) return;
+    var bodyRows = [].map.call(table.tBodies[0].rows, spread), all = [].map.call(table.rows, spread);
+    var cols = Math.max.apply(null, [0].concat(bodyRows.map(function (r) { return r.length; })));
     for (var c = 0; c < cols; c++) {
       var seen = 0, ok = true;
-      for (var r = 0; r < rows.length && ok; r++) {
-        var cell = rows[r].cells[c];
-        if (!cell) continue;
-        var t = cell.textContent.trim();
-        if (t === '' || t === 'NA' || t === '—') continue;
+      for (var r = 0; r < bodyRows.length && ok; r++) {
+        if (!bodyRows[r][c]) continue;
+        var text = bodyRows[r][c].textContent.trim();
+        if (text === '' || text === 'NA' || text === '—') continue;
         seen++;
-        ok = numeric.test(t);
+        ok = numeric.test(text);
       }
       if (!seen || !ok) continue;
-      for (var r2 = 0; r2 < table.rows.length; r2++) {
-        var x = table.rows[r2].cells[c];
-        if (x) { x.style.textAlign = 'center'; if (r2 > 0 || x.tagName === 'TD') x.style.whiteSpace = 'nowrap'; }
-      }
+      all.forEach(function (row, i) {
+        var x = row[c];
+        if (x) { x.style.textAlign = 'center'; if (i > 0 || x.tagName === 'TD') x.style.whiteSpace = 'nowrap'; }
+      });
     }
   });
 
   var scrollers = [];
   main.querySelectorAll('table').forEach(function (t) {
+    if (t.parentElement.closest('table')) return;
     var box = t.closest('.kable-table, .cell-output-display');
-    if (box && scrollers.indexOf(box) < 0) scrollers.push(box);
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'folio-scroll';
+      t.parentNode.insertBefore(box, t);
+      box.appendChild(t);
+    }
+    if (scrollers.indexOf(box) < 0) scrollers.push(box);
+  });
+  // Interactive tables are drawn later, so watch the boxes they will land in.
+  main.querySelectorAll('.cell-output-display').forEach(function (box) {
+    if (scrollers.indexOf(box) < 0 && box.querySelector('.html-widget')) scrollers.push(box);
   });
   function fade(box) {
     box.classList.toggle('folio-scroll-more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2);
   }
   scrollers.forEach(function (box) {
     box.addEventListener('scroll', function () { fade(box); }, { passive: true });
-    fade(box);
   });
-  window.addEventListener('resize', function () { scrollers.forEach(fade); });
-  if ('ResizeObserver' in window) {
-    var ro = new ResizeObserver(function () { scrollers.forEach(fade); });
-    ro.observe(main);
+
+  // ---- Figures and tables panel ----
+  // First sentence of a caption, without stopping at "vs." or "U.S.".
+  var ABBR = /(?:\.[a-z]|(?:^|[\s(])(?:vs|cf|ca|al|approx|dr|mr|mrs|ms|prof|st))\.$/i;
+  var ABBR_NO = /(?:^|[\s(])(?:no|nos|fig|figs|eq|eqs|vol|pp|p|ch|sec)\.$/i;
+  function split(text) {
+    var re = /[.!?]["'”’)\]]*\s+|[。！？]/g, m;
+    while ((m = re.exec(text))) {
+      var end = m.index + m[0].length, first = text.slice(0, end).trim(), next = text.charAt(end);
+      if (!next) break;
+      if (/[。！？]/.test(m[0])) return [first, text.slice(end).trim()];
+      var lower = next === next.toLowerCase() && next !== next.toUpperCase();
+      if (lower || ABBR.test(first) || (ABBR_NO.test(first) && /\d/.test(next))) continue;
+      return [first, text.slice(end).trim()];
+    }
+    return [text, ''];
   }
-
+  function ownCaption(el) {
+    var fig = el.matches('figure, table') ? el : el.querySelector('figure');
+    var cap = fig && [].filter.call(fig.children, function (x) { return x.matches('figcaption, caption'); })[0];
+    return cap || (el.matches('.quarto-layout-panel') ? null : el.querySelector('figcaption, caption'));
+  }
   var items = { fig: [], tbl: [] }, n = 0;
-  main.querySelectorAll('.quarto-float, figure, .cell-output-display > img, .cell-output-display > p > img, .cell-output-display table').forEach(function (el) {
-    if (el.parentElement.closest('.quarto-float')) return;
-    if (el.tagName !== 'FIGURE' && !el.classList.contains('quarto-float') && el.closest('figure')) return;
-    var target = el.classList.contains('quarto-float') || el.tagName === 'FIGURE' ? el : (el.closest('.cell-output-display') || el);
-    if (target.dataset.folioSeen) return;
+  main.querySelectorAll('.quarto-layout-panel[id], .quarto-float, figure, .cell-output-display img, table').forEach(function (el) {
+    if (el.closest('[data-folio-seen], .html-widget, #title-block-header')) return;
+    if (el.tagName === 'IMG' && el.closest('table')) return;
+    var output = el.closest('.cell-output-display');
+    if (el.tagName === 'TABLE' && !output && !el.caption) return;
+    var target = el.matches('img, table') ? (output || el) : el;
     target.dataset.folioSeen = '1';
-    var isTbl = el.matches('.quarto-float-tbl, [id^="tbl-"], table') || !!el.querySelector('figure.quarto-float-tbl');
+    if (el.matches('[id^="lst-"], .quarto-float-lst')) return;
+    var isTbl = el.matches('table, [id^="tbl-"], .quarto-float-tbl') || !!el.querySelector('figure.quarto-float-tbl');
     var img = el.tagName === 'IMG' ? el : el.querySelector('img');
-    var capEl = el.querySelector('figcaption, caption');
-    var text = capEl ? capEl.textContent.replace(/\s+/g, ' ').trim() : '';
-    var no = isTbl ? 'Table' : 'Figure', title = '', cap = '';
-    var m = text.match(/^((?:Figure|Table|Fig\.?)\s*[\w.]+?)\s*[:.]\s*(.*)$/i);
-    if (m) { no = m[1]; text = m[2]; }
-    var s = text.match(/^(.+?[.!?])\s+(.+)$/);
-    if (s) { title = s[1].replace(/\.$/, ''); cap = s[2]; } else { title = text.replace(/\.$/, ''); }
-    if (!title) title = isTbl ? 'Untitled table' : 'Untitled figure';
+    var capEl = ownCaption(el), text = capEl ? capEl.textContent.trim() : '';
+    var no = isTbl ? 'Table' : 'Figure';
+    // Quarto joins the label to its number with a fixed space in every language.
+    var m = (capEl && /quarto-float-caption/.test(capEl.className) && text.match(/^([^\u00a0]{1,40}\u00a0[^\s:]*\d[a-z]?)(?:[^\w\s]?\s+([\s\S]*))?$/)) ||
+      text.match(/^((?:Figure|Table|Fig\.?)\s*[\w.]*\d\w*)\s*[:.]\s*([\s\S]*)$/i);
+    if (m) { no = m[1].replace(/\s+/g, ' '); text = m[2] || ''; }
+    text = (text || (img && img.alt) || '').replace(/\s+/g, ' ').trim();
+    var parts = split(text), title = parts[0].replace(/[.。]$/, '') || (isTbl ? 'Untitled table' : 'Untitled figure');
     if (!target.id) target.id = 'folio-float-' + (++n);
-    (isTbl ? items.tbl : items.fig).push({ el: target, no: no, title: title, cap: cap, img: img && !isTbl ? img.currentSrc || img.src : null });
+    (isTbl ? items.tbl : items.fig).push({ el: target, no: no, title: title, cap: parts[1], img: img && !isTbl ? img.currentSrc || img.src : null });
   });
 
-  var rail = null, links = [];
+  var rail = null, railName = items.fig.length && items.tbl.length ? 'Figures and tables' : items.fig.length ? 'Figures' : 'Tables';
+  // Quarto leaves the right column out when a page has no contents list.
+  if (!margin && main.parentElement.classList.contains('page-columns') && (items.fig.length || items.tbl.length)) {
+    margin = document.createElement('div');
+    margin.id = 'quarto-margin-sidebar';
+    margin.className = 'sidebar margin-sidebar';
+    main.parentElement.insertBefore(margin, main);
+  }
   if (margin && (items.fig.length || items.tbl.length)) {
     rail = document.createElement('nav');
     rail.className = 'folio-rail';
-    rail.setAttribute('aria-label', 'Figures and tables');
+    rail.setAttribute('aria-label', railName);
     var rhead = document.createElement('div');
     rhead.className = 'folio-panel-head';
     var rtitle = document.createElement('p');
-    rtitle.textContent = items.fig.length && items.tbl.length ? 'Figures and tables' : items.fig.length ? 'Figures' : 'Tables';
+    rtitle.textContent = railName;
     rhead.appendChild(rtitle);
-    var capBtn = btn('captions', ICON.expand, 'Show captions');
-    rhead.appendChild(capBtn);
     rail.appendChild(rhead);
-    [['fig', 'Figures'], ['tbl', 'Tables']].forEach(function (g) {
-      if (!items[g[0]].length) return;
+    [items.fig, items.tbl].forEach(function (group) {
+      if (!group.length) return;
       var ul = document.createElement('ul'); ul.className = 'folio-rail__list';
-      items[g[0]].forEach(function (it) {
+      group.forEach(function (it) {
         var li = document.createElement('li'), a = document.createElement('a');
         a.href = '#' + it.el.id;
-        a.className = 'noZensmooth';
-        a.title = it.no + '. ' + it.title + (it.cap ? '. ' + it.cap : '');
+        a.title = (it.no + '. ' + it.title + (it.cap ? '. ' + it.cap : '')).replace(/\\[()]/g, '');
         if (it.img) {
           var th = document.createElement('span'); th.className = 'folio-rail__thumb';
           th.style.backgroundImage = 'url("' + it.img + '")'; a.appendChild(th);
@@ -213,51 +343,68 @@
           var sp = document.createElement('span'); sp.className = p[0]; sp.textContent = p[1]; txt.appendChild(sp);
         });
         a.appendChild(txt);
-        a.addEventListener('click', function (e) {
-          e.preventDefault();
-          goTo(it.el, '#' + it.el.id);
-          it.el.classList.remove('folio-flash'); void it.el.offsetWidth; it.el.classList.add('folio-flash');
-        });
-        links.push({ a: a, el: it.el });
+        railLinks.push({ a: a, el: it.el, on: false });
         li.appendChild(a); ul.appendChild(li);
       });
       rail.appendChild(ul);
     });
     margin.appendChild(rail);
-    var setCaps = function (on, save) {
-      rail.classList.toggle('is-open', on);
-      capBtn.innerHTML = on ? ICON.collapse : ICON.expand;
-      label(capBtn, on ? 'Hide captions' : 'Show captions');
-      if (save) store('folio-captions', on ? '1' : '0');
-    };
-    setCaps(store('folio-captions') === '1', false);
-    capBtn.addEventListener('click', function () { setCaps(!rail.classList.contains('is-open'), true); });
-    var keepInView = function (a) {
-      var r = rail.getBoundingClientRect(), b = a.getBoundingClientRect();
-      if (b.top < r.top) rail.scrollTop += b.top - r.top - 8;
-      else if (b.bottom > r.bottom) rail.scrollTop += b.bottom - r.bottom + 8;
-    };
-
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          links.forEach(function (l) {
-            if (l.el !== en.target) return;
-            l.a.classList.toggle('active', en.isIntersecting);
-            if (en.isIntersecting) keepInView(l.a);
-          });
-        });
-      }, { rootMargin: '-35% 0px -35% 0px' });
-      links.forEach(function (l) { io.observe(l.el); });
+    if (items.fig.concat(items.tbl).some(function (it) { return it.cap; })) {
+      var capBtn = btn('captions', ICON.expand, 'Show captions');
+      rhead.appendChild(capBtn);
+      var setCaps = function (on, save) {
+        rail.classList.toggle('is-open', on);
+        capBtn.innerHTML = on ? ICON.collapse : ICON.expand;
+        label(capBtn, on ? 'Hide captions' : 'Show captions');
+        if (save) store('folio-captions', on ? '1' : '0');
+      };
+      setCaps(store('folio-captions') === '1', false);
+      capBtn.addEventListener('click', function () { setCaps(!rail.classList.contains('is-open'), true); });
     }
   }
+
+  // ---- Highlighting where the reader is ----
+  function keepInView(a) {
+    for (var p = a.parentElement; p && p !== body; p = p.parentElement) {
+      if (p.scrollHeight <= p.clientHeight + 1 || getComputedStyle(p).overflowY === 'visible') continue;
+      var r = p.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.top < r.top + 40) p.scrollTop += b.top - r.top - 40;
+      else if (b.bottom > r.bottom - 40) p.scrollTop += b.bottom - r.bottom + 40;
+    }
+  }
+  function light(links, test) {
+    links.forEach(function (l) {
+      var on = test(l);
+      if (on === l.on) return;
+      l.on = on;
+      l.a.classList.toggle('active', on);
+      if (on) keepInView(l.a);
+    });
+  }
+  function unpin() { tocPin = railPin = null; }
+  function spy() {
+    var h = window.innerHeight, max = root.scrollHeight - h, left = max - window.scrollY, span = Math.min(h, max);
+    // The last headings can never reach the top of the screen, so over the
+    // final stretch the line slides down the page to meet them, slowly at first.
+    var slide = span > 0 && left < span ? Math.pow(1 - left / span, 2) : 0;
+    var top = offset() + 120, line = top + (h - top) * slide, now = tocPin;
+    if (!now) tocLinks.forEach(function (l) {
+      if (shown(l.el) && (!now || l.el.getBoundingClientRect().top <= line)) now = l;
+    });
+    light(tocLinks, function (l) { return l === now; });
+    var lo = Math.min(h * .35, window.scrollY), hi = h * (.65 + .35 * slide);
+    light(railLinks, function (l) {
+      if (railPin) return l === railPin;
+      var r = l.el.getBoundingClientRect();
+      return r.height > 0 && r.bottom > lo && r.top < hi;
+    });
+  }
+
+  // ---- Colours ----
   var modes = ['light', 'dark', 'paper'];
   var names = { light: 'Light', dark: 'Dark', paper: 'Paper' };
   var modeBtn = btn('mode', ICON.light, 'Light mode');
   bar.appendChild(modeBtn);
-  var rightBtn = rail ? btn('right', ICON.right, 'Hide figures and tables') : null;
-  if (rightBtn) bar.appendChild(rightBtn);
-
   function setMode(m, save) {
     root.dataset.mode = m;
     modeBtn.innerHTML = ICON[m];
@@ -265,51 +412,118 @@
     label(modeBtn, names[m] + ' mode. Switch to ' + names[next].toLowerCase());
     if (save) store('folio-mode', m);
   }
-  function setHide(side, on, save, quiet) {
-    var b = side === 'left' ? leftBtn : rightBtn;
-    if (!b) return;
-    if (!quiet && body.classList.contains('folio-hide-' + side) !== on) holdAnchor(findAnchor(), 600);
-    body.classList.toggle('folio-hide-' + side, on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    label(b, (on ? 'Show ' : 'Hide ') + (side === 'left' ? 'contents' : 'figures and tables'));
-    if (save && window.innerWidth >= WIDE) store('folio-hide-' + side, on ? '1' : '0');
-  }
   setMode(modes.indexOf(root.dataset.mode) >= 0 ? root.dataset.mode : 'light', false);
-  var WIDE = 1180, NARROW = 900;
-  function isHidden(side) { return body.classList.contains('folio-hide-' + side); }
-  var lastW = window.innerWidth;
-  function fits() {
-    var w = window.innerWidth, shrinking = w < lastW;
-    lastW = w;
-    if (!shrinking) return;
-    if (w < 1140 && !isHidden('left') && !isHidden('right')) setHide('right', true, false, true);
-    if (w < 700) { setHide('right', true, false, true); setHide('left', true, false, true); }
-  }
-  body.classList.add('folio-no-anim');
-  var wide = window.innerWidth >= WIDE;
-  setHide('left', wide ? store('folio-hide-left') === '1' : true, false);
-  setHide('right', wide ? store('folio-hide-right') === '1' : true, false);
-  requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('folio-no-anim'); }); });
-  var resizeTimer;
-  var resizeAnchor = null;
-  window.addEventListener('resize', function () {
-    if (!resizeAnchor) resizeAnchor = anchor || findAnchor();
-    holdAnchor(resizeAnchor, 250);
-    body.classList.add('folio-no-anim');
-    fits();
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { body.classList.remove('folio-no-anim'); resizeAnchor = null; anchor = findAnchor(); }, 300);
-  });
-
   modeBtn.addEventListener('click', function () {
     setMode(modes[(modes.indexOf(root.dataset.mode) + 1) % modes.length], true);
   });
+
+  // ---- Showing and hiding the panels ----
+  var tocOnRight = !!(toc && margin && margin.contains(toc));
+  var rightUsed = !!margin && (!!rail || margin.textContent.trim() !== '');
+  var rightName = tocOnRight ? (rail ? 'contents, ' + railName.toLowerCase() : 'contents') : rail ? railName.toLowerCase() : 'side panel';
+  var rightBtn = rightUsed ? btn('right', ICON.right, 'Hide ' + rightName) : null;
+  if (rightBtn) bar.appendChild(rightBtn);
+  if (!leftPanel) body.classList.add('folio-no-left');
+  if (!rightUsed) body.classList.add('folio-no-right');
+  if (main.querySelector('.column-margin, .margin-caption, div.aside, aside:not(.footnotes)')) body.classList.add('folio-has-notes');
+
+  function hidden(side) { return body.classList.contains('folio-hide-' + side); }
+  function setHide(side, on) {
+    var b = side === 'left' ? leftBtn : rightBtn;
+    if (!b) return;
+    body.classList.toggle('folio-hide-' + side, on);
+    b.setAttribute('aria-expanded', on ? 'false' : 'true');
+    label(b, (on ? 'Show ' : 'Hide ') + (side === 'left' ? 'contents' : rightName));
+  }
+  // What is open depends only on the width and the reader's saved choice, so
+  // a window that shrinks and grows again ends up where it started.
+  var tier = '';
+  function arrange() {
+    var t = WIDE.matches ? 'wide' : NARROW.matches ? 'narrow' : 'middle';
+    if (t === tier) return;
+    tier = t;
+    var left = t !== 'narrow' && !!leftBtn && store('folio-hide-left') !== '1';
+    setHide('left', !left);
+    setHide('right', t === 'narrow' || (t === 'middle' && left) || store('folio-hide-right') === '1');
+  }
+  var nudge;
   function toggle(side) {
-    var open = isHidden(side);
-    if (open && window.innerWidth < NARROW) setHide(side === 'left' ? 'right' : 'left', true, false);
-    setHide(side, !open, true);
+    var show = hidden(side);
+    if (tier !== 'narrow') hold(findSpot(), 600);
+    if (show && tier !== 'wide') setHide(side === 'left' ? 'right' : 'left', true);
+    setHide(side, !show);
+    if (tier === 'wide') store('folio-hide-' + side, show ? '0' : '1');
+    // Interactive charts only redraw at their new width when told the window changed.
+    clearTimeout(nudge);
+    nudge = setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 450);
   }
   if (leftBtn) leftBtn.addEventListener('click', function () { toggle('left'); });
   if (rightBtn) rightBtn.addEventListener('click', function () { toggle('right'); });
+
+  function closeDrawer(refocus) {
+    if (!NARROW.matches) return;
+    [['left', leftBtn], ['right', rightBtn]].forEach(function (s) {
+      if (!s[1] || hidden(s[0])) return;
+      setHide(s[0], true);
+      if (refocus) s[1].focus();
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(true); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.composedPath().some(function (x) { return x === bar || x === leftPanel || x === margin; })) closeDrawer();
+  });
+
+  // When a margin note needs the space, Quarto folds the panel into a small
+  // menu and names it after the contents. Give it the right name.
+  if (rail && !tocOnRight && 'MutationObserver' in window) {
+    new MutationObserver(function () {
+      var t = document.querySelector('#quarto-toc-toggle .quarto-sidebar-toggle-title');
+      if (!t) return;
+      var text = t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild : t.insertBefore(document.createTextNode(''), t.firstChild);
+      if (text.data !== railName) text.data = railName;
+    }).observe(margin.parentElement, { childList: true });
+  }
+
+  // ---- Scrolling and resizing ----
+  body.classList.add('folio-no-anim');
+  arrange();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('folio-no-anim'); }); });
+
+  var queued = false, held = null, settle, lastW = root.clientWidth;
+  function refresh() { progress(); spy(); if (!holding && !held) spot = findSpot(); }
+  window.addEventListener('scroll', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; refresh(); });
+  }, { passive: true });
+  // The reader's own scrolling always wins over holding their place.
+  ['wheel', 'touchmove', 'keydown'].forEach(function (type) {
+    window.addEventListener(type, function () { release(); unpin(); }, { passive: true });
+  });
+  window.addEventListener('popstate', function () { release(); unpin(); });
+
+  window.addEventListener('resize', function () {
+    progress();
+    // Phones fire this when the address bar slides away. Only width moves the text.
+    if (root.clientWidth === lastW) return;
+    lastW = root.clientWidth;
+    held = held || spot;
+    fitSite();
+    body.classList.add('folio-no-anim');
+    arrange();
+    hold(held, 250);
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      body.classList.remove('folio-no-anim');
+      held = null;
+      refresh();
+    }, 300);
+  });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { scrollers.forEach(fade); refresh(); }).observe(main);
+  }
+  window.addEventListener('load', function () { fitSite(); land(); scrollers.forEach(fade); refresh(); });
+  scrollers.forEach(fade);
+  refresh();
 })();
 </script>
