@@ -385,6 +385,7 @@ dl.code-annotation-container-grid dt, code.sourceCode a.code-annotation-anchor {
 }
 }
 
+@page { margin: 20mm; }
 @media print {
   .folio-bar, #quarto-margin-sidebar, #quarto-sidebar-toc-left, .quarto-sidebar-toggle, .code-copy-button { display: none !important; }
   body { background: #fff !important; color: #000 !important; padding-top: 0 !important; transition: none; }
