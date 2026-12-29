@@ -1,0 +1,60 @@
+<script>
+// The parts of the page Quarto would otherwise look after: copying code, opening
+// pictures full size, and styling tables that other packages drew.
+(function () {
+  var main = document.getElementById('quarto-document-content');
+  if (!main) return;
+
+  document.querySelectorAll('#TOC a').forEach(function (a) { a.classList.add('nav-link'); });
+
+  main.querySelectorAll('div.sourceCode > pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'code-copy-button';
+    b.title = 'Copy to clipboard'; b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<i class="bi"></i>';
+    pre.classList.add('code-with-copy');
+    pre.appendChild(b);
+    b.addEventListener('click', function () {
+      var text = pre.querySelector('code').innerText;
+      function done() {
+        b.classList.add('code-copy-button-checked');
+        setTimeout(function () { b.classList.remove('code-copy-button-checked'); }, 1000);
+      }
+      function old() {
+        var t = document.createElement('textarea');
+        t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+        t.remove(); b.focus();
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, old); else old();
+    });
+  });
+
+  main.querySelectorAll('table:not([class])').forEach(function (t) {
+    if (!t.closest('.html-widget')) t.className = 'table table-sm small';
+  });
+
+  // Every captioned figure opens full size. The picture itself may be packed
+  // inside the page, so the link takes its address from there.
+  if (typeof GLightbox === 'undefined') return;
+  var pictures = [].filter.call(main.querySelectorAll('figure.quarto-float-fig img, .folio-picture img'), function (img) {
+    return !img.closest('a, .html-widget, .callout-icon-container');
+  });
+  if (!pictures.length) return;
+  var box = GLightbox({
+    closeEffect: 'zoom', openEffect: 'zoom', loop: false,
+    elements: pictures.map(function (img) {
+      var cap = (img.closest('figure') || img).querySelector && img.closest('figure') && img.closest('figure').querySelector('figcaption');
+      return { href: img.currentSrc || img.src, type: 'image', alt: img.alt, description: cap ? cap.innerHTML : '' };
+    })
+  });
+  pictures.forEach(function (img, i) {
+    var a = document.createElement('a');
+    a.className = 'lightbox'; a.href = '#'; a.setAttribute('role', 'button');
+    a.setAttribute('aria-label', 'Open full size' + (img.alt ? ': ' + img.alt : ''));
+    img.parentNode.insertBefore(a, img); a.appendChild(img);
+    a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); box.openAt(i); });
+  });
+})();
+</script>

@@ -1,16 +1,21 @@
 # folio
 
-**A Quarto template for reports, papers and analyses that are easy to read and easy to move around.**
+**A template for reports, papers and analyses that are easy to read and easy to move around. For Quarto, and for R Markdown's Knit button.**
 
-Write your `.qmd` or `.Rmd` exactly as before. folio turns it into a web page with the contents on one side, every figure and table on the other, and light, dark and paper colours to read it in.
+Write your `.qmd` or `.Rmd` exactly as before. folio turns it into a web page with the contents on one side, every figure and table on the other, and light, dark and paper colours to read it in. It also makes a PDF that looks the same.
 
 [![folio in use: scrolling, jumping to a figure, switching colours and hiding the side panels](screenshots/folio-demo.gif)](https://isaacng5.github.io/quarto-folio/)
 
-**[Open the live demo](https://isaacng5.github.io/quarto-folio/)**
+**[Open the live demo](https://isaacng5.github.io/quarto-folio/)**, or [the same document as a PDF](https://isaacng5.github.io/quarto-folio/template_files/folio.pdf)
 
-## Get started
+Which one do you use?
 
-You need [Quarto](https://quarto.org/docs/get-started/) 1.4 or later.
+- **Quarto** (`.qmd` files, the Render button): read on.
+- **R Markdown** (`.Rmd` files, the Knit button): go to [With the Knit button](#with-the-knit-button).
+
+## With Quarto
+
+You need [Quarto](https://quarto.org/docs/get-started/) 1.4 or later, and 1.5 or later for the PDF.
 
 To start a new document from the template:
 
@@ -24,15 +29,36 @@ To add folio to a project you already have:
 quarto add isaacng5/quarto-folio
 ```
 
-Then set the format in your YAML header:
+Then set the formats in your YAML header. The first line is the web page and the second is the PDF. Keep whichever you want.
 
 ```yaml
-format: folio-html
+format:
+  folio-html: default
+  folio-typst: default
 ```
 
-Render as you normally would, with `quarto render paper.qmd` (or `paper.Rmd`) or the Render button in RStudio or Positron. The Knit button for `.Rmd` uses R Markdown rather than Quarto, so it will not pick up folio.
+`quarto render paper.qmd` makes both. The Render button in RStudio or Positron makes one at a time, starting with the first.
 
 Both commands put the extension in an `_extensions` folder inside your project. If you use version control, commit that folder too.
+
+## With the Knit button
+
+folio also comes as an R package, so it works with R Markdown and Knit. In R:
+
+```r
+install.packages("remotes")
+remotes::install_github("isaacng5/quarto-folio/r")
+```
+
+Then, at the top of your `.Rmd`:
+
+```yaml
+output:
+  foliodown::folio_html: default
+  foliodown::folio_pdf: default
+```
+
+Knit makes the web page, and the arrow beside it makes the PDF. References like `\@ref(fig:name)`, tabs and code folding work as they always have. [More about the R package](r/README.md).
 
 ## What it adds
 
@@ -45,7 +71,22 @@ Both commands put the extension in an `_extensions` folder inside your project. 
 - Data frames print as clean tables on their own, so there is no need to call `kable()`.
 - Quarto's own title banner and lightbox are switched on, so figures open full size when clicked.
 
-PDF and Word are left alone. `folio-pdf` and `folio-docx` are plain Quarto output.
+## The PDF
+
+[![Three pages of the PDF: the first page in light colours, a page with a chart and a table, and the first page in paper colours](screenshots/folio-pdf.png)](https://isaacng5.github.io/quarto-folio/template_files/folio.pdf)
+
+This is a real PDF rather than a printed web page. It has page numbers, footnotes at the foot of the page, tables that carry their headings over, and text you can search and copy.
+
+- The first page lists the contents beside every figure and table. All of them are links.
+- The bar along the top of each page fills as you read.
+- It uses the same colours as the page, so `folio-mode: paper` gives you both on paper.
+- Figures and tables have the same numbers in both.
+- When you make both, the web page offers readers the PDF.
+- There is no LaTeX to install.
+
+Interactive charts, and tables made of HTML such as kableExtra's, cannot go in a PDF.
+
+For a journal with its own style, `folio-pdf` and `folio-docx` are plain Quarto output that you can set up as you like.
 
 ## Three ways to read
 
@@ -55,7 +96,8 @@ PDF and Word are left alone. `folio-pdf` and `folio-docx` are plain Quarto outpu
 
 ## Options
 
-- `folio-mode`: the colours a reader sees first. `light` (the default), `dark`, `paper`, or `auto` to follow the reader's own system setting. Readers can still switch, and their choice wins.
+- `folio-mode`: the colours a reader sees first. `light` (the default), `dark`, `paper`, or `auto` to follow the reader's own system setting. Readers can still switch, and their choice wins. A PDF cannot switch, so it keeps the colours it was made in, and `auto` means light.
+- `papersize`: for the PDF. A4 unless you say otherwise, for example `papersize: us-letter`.
 - **Captions**: the first sentence of a figure or table caption becomes its title in the side panel, and the rest shows as the caption.
 
   ```r
@@ -63,7 +105,7 @@ PDF and Word are left alone. `folio-pdf` and `folio-docx` are plain Quarto outpu
   #| fig-cap: "Ozone against temperature. Each point is one day."
   ```
 
-Everything else from Quarto's HTML format still works. folio only changes a few defaults (contents on the left, the title banner, lightbox, and `df-print: kable`), and you can override any of them in your own header, for example `title-block-banner: false`.
+Everything else from Quarto's HTML and Typst formats still works. folio only changes a few defaults (contents on the left, the title banner, lightbox, and `df-print: kable`), and you can override any of them in your own header, for example `title-block-banner: false`.
 
 ## Updating
 
@@ -73,12 +115,14 @@ Installed copies do not update themselves. Each project keeps the version it was
 quarto update isaacng5/quarto-folio
 ```
 
-Then render again. Documents you have already rendered keep the look they were built with.
+Then render again. For the R package, run the `install_github()` line again instead. Documents you have already made keep the look they were built with.
 
 ## Example
 
 [`template.qmd`](template.qmd) is a short analysis of New York's ozone readings from the summer of 1973, using the `airquality` data that ships with R. It shows every part of the format: figures, tables, the side panels and all three colour modes. The [live demo](https://isaacng5.github.io/quarto-folio/) is that same file, rendered.
 
+If folio is useful to you, a star on this page helps other people find it.
+
 ## Licence
 
-MIT
+MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), which is under the SIL Open Font License.

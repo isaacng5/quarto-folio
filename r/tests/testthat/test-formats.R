@@ -1,0 +1,172 @@
+knit <- function(format, file = "doc.Rmd") {
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file.copy(c(file, "refs.bib", "pic.png"), dir)
+  out <- rmarkdown::render(file.path(dir, file), format, quiet = TRUE)
+  if (grepl("html$", out)) paste(readLines(out, warn = FALSE, encoding = "UTF-8"), collapse = "\n") else out
+}
+# The body of the page, without the scripts and styles around it.
+main <- function(html) {
+  from <- regexpr("<main ", html, fixed = TRUE)
+  to <- regexpr("</main>", html, fixed = TRUE)
+  gsub("data:[^\"]+", "data", substr(html, from, to))
+}
+count <- function(x, what) lengths(regmatches(x, gregexpr(what, x)))
+words <- function(x) gsub("\\s+", " ", gsub("<[^>]+>", "", x))
+
+skip_without_pandoc <- function() skip_if_not(rmarkdown::pandoc_available("3.0"))
+skip_without_typst <- function() skip_if(inherits(try(find_typst(), silent = TRUE), "try-error"))
+
+test_that("a page has its panels, title and numbered figures", {
+  skip_without_pandoc()
+  html <- knit(folio_html())
+  page <- main(html)
+  expect_true(grepl("id=\"quarto-sidebar-toc-left\"", html, fixed = TRUE))
+  expect_true(grepl("folio-bar__title", html, fixed = TRUE))
+  expect_match(page, "<h1 class=\"title\">A test</h1>")
+  expect_match(page, "<p class=\"affiliation\">London</p>")
+  expect_equal(count(page, "<figure class=\"quarto-float quarto-float-fig"), 4)
+  expect_equal(count(page, "<figure class=\"quarto-float quarto-float-tbl"), 2)
+  text <- words(page)
+  expect_match(text, "Figure\u00a01: First chart. More about it, see Table\u00a01.", fixed = TRUE)
+  expect_match(text, "Figure\u00a02: Second chart.", fixed = TRUE)
+  expect_match(text, "Figure\u00a03: A pair.", fixed = TRUE)
+  expect_match(text, "Table\u00a01: From kable.", fixed = TRUE)
+  expect_match(text, "Table\u00a02: From a chunk option.", fixed = TRUE)
+  expect_match(text, "By hand. No number.", fixed = TRUE)
+  expect_no_match(text, "Figure\u00a04", fixed = TRUE)
+})
+
+test_that("references are links to the right place, written either way", {
+  skip_without_pandoc()
+  page <- main(knit(folio_html()))
+  start <- "See Figure\u00a01, Figure\u00a02, Table\u00a01, Table\u00a02, Equation\u00a0(1) and Section"
+  expect_match(words(page), start, fixed = TRUE)
+  for (id in c("fig:one", "fig-two", "tab:rows", "tab:tbl-new", "eq:e", "tabs")) {
+    expect_match(page, paste0("href=\"#", id, "\""), fixed = TRUE)
+    expect_match(page, paste0(" id=\"", id, "\""), fixed = TRUE)
+  }
+  expect_no_match(page, "@ref", fixed = TRUE)
+  expect_no_match(page, "(#", fixed = TRUE)
+  expect_match(words(page), "As Smith (2020) says", fixed = TRUE)
+})
+
+test_that("widgets and other people's tables get numbers too", {
+  skip_without_pandoc()
+  skip_if_not_installed("htmlwidgets")
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file <- file.path(dir, "w.Rmd")
+  writeLines(c(
+    "---", "title: x", "---", "", "@fig-w and Table \\@ref(tab:raw).", "",
+    "```{r fig-w, fig.cap=\"A widget. More.\"}",
+    "htmlwidgets::createWidget(\"none\", list(), package = \"foliodown\")", "```", "",
+    "```{r raw, tab.cap=\"Drawn by hand. More.\"}",
+    "knitr::asis_output(\"\\n```{=html}\\n<table><tr><td>1</td></tr></table>\\n```\\n\")", "```"
+  ), file)
+  out <- rmarkdown::render(file, folio_html(), quiet = TRUE)
+  page <- main(paste(readLines(out, warn = FALSE, encoding = "UTF-8"), collapse = "\n"))
+  expect_match(words(page), "Figure\u00a01 and Table\u00a01.", fixed = TRUE)
+  expect_match(words(page), "Figure\u00a01: A widget.", fixed = TRUE)
+  expect_match(words(page), "Table\u00a01: Drawn by hand.", fixed = TRUE)
+  expect_equal(count(page, "<figure class=\"quarto-float"), 2)
+})
+
+test_that("tabs, callouts and quotes take folio's shape", {
+  skip_without_pandoc()
+  page <- main(knit(folio_html()))
+  expect_equal(count(page, "role=\"tabpanel\""), 2)
+  expect_match(page, "data-bs-target=\"#tabset-1-2\"", fixed = TRUE)
+  expect_match(page, "callout-warning callout-titled")
+  expect_match(page, "Mind out")
+  expect_match(page, "<blockquote class=\"blockquote\">")
+})
+
+test_that("sections at # and ## come out at the same level", {
+  skip_without_pandoc()
+  page <- main(knit(folio_html(number_sections = TRUE)))
+  expect_match(page, "<h2[^>]*><span class=\"header-section-number\">1</span>")
+  expect_no_match(page, "<h1 (?!class=\"title\")", perl = TRUE)
+  expect_match(words(page), "Section\u00a02", fixed = TRUE)
+
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file <- file.path(dir, "two.Rmd")
+  writeLines(c("---", "title: x", "---", "", "## One", "", "```{r}", "# a comment", "1", "```", "", "### Two"), file)
+  expect_null(shift_headings(file, TRUE, 3, 2))
+  expect_equal(shift_headings(file, TRUE, 3, 1), "--shift-heading-level-by=-1")
+  writeLines(c("# One", "", "## Two"), file)
+  expect_equal(shift_headings(file, TRUE, 3, 2), c("--shift-heading-level-by=1", "--toc-depth", "4"))
+  expect_null(shift_headings(file, TRUE, 3, 1))
+})
+
+test_that("the options do what they say", {
+  skip_without_pandoc()
+  expect_true(grepl("var m=\"paper\"", knit(folio_html(mode = "paper")), fixed = TRUE))
+  expect_match(main(knit(folio_html(code_folding = "hide"))), "<details class=\"code-fold\"><summary>Code</summary>", fixed = TRUE)
+  expect_match(main(knit(folio_html(code_folding = "show"))), "<details class=\"code-fold\" open><summary>", fixed = TRUE)
+  expect_false(grepl("<nav id=\"TOC\"", knit(folio_html(toc = FALSE)), fixed = TRUE))
+  expect_error(folio_html(mode = "blue"), "should be one of")
+})
+
+test_that("one file holds everything, and does not carry MathJax around", {
+  skip_without_pandoc()
+  html <- knit(folio_html())
+  expect_false(grepl("(src|href)=\"(?!data:|#|https?:)[^\"]+\\.(js|css|png)\"", html, perl = TRUE))
+  expect_true(grepl("s.src=\"https://cdn.jsdelivr.net/npm/mathjax", html, fixed = TRUE))
+  expect_lt(nchar(html), 2.5e6)
+})
+
+test_that("the PDF is made, and in the same type everywhere", {
+  skip_without_pandoc()
+  skip_without_typst()
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file.copy(c("doc.Rmd", "refs.bib", "pic.png"), dir)
+  out <- rmarkdown::render(
+    file.path(dir, "doc.Rmd"), folio_pdf(mode = "paper", number_sections = TRUE, keep_typ = TRUE), quiet = TRUE
+  )
+  expect_equal(basename(out), "doc.pdf")
+  expect_equal(readBin(out, "raw", 5), charToRaw("%PDF-"))
+  expect_gt(file.size(out), 50000)
+  typ <- paste(readLines(file.path(dir, "doc.typ"), encoding = "UTF-8"), collapse = "\n")
+  expect_equal(count(typ, "image\\(\"[^\"]*(png|jpg)\""), 5)
+  expect_match(typ, "#let folio-mode = \"paper\"", fixed = TRUE)
+  expect_match(typ, "#link(<fig:one>)", fixed = TRUE)
+  expect_false(dir.exists(file.path(dir, "doc_files")))
+})
+
+test_that("odd titles, languages and margins do not trip either format", {
+  skip_without_pandoc()
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file <- file.path(dir, "odd.Rmd")
+  writeLines(c(
+    "---", "title: \"100% of _it_ [x] #1 & C#\"", "author: [A & B, C#]", "date: 2026-01-02",
+    "lang: en-GB", "keywords: [C#, R & D]", "categories: [a_b]", "abstract: Short, with `code`.",
+    "margin: {y: 2cm}", "---", "", "# One", "", "\"Quoted\", don't, 5 -- 6 and a\\_b.", "", "## Two", "",
+    "- [ ] todo", "- [x] done", "", "`x <- \"a\"` and `C:\\\\temp`", "", "Term", ":   Definition"
+  ), file)
+  page <- main(paste(readLines(rmarkdown::render(file, folio_html(), quiet = TRUE), encoding = "UTF-8"), collapse = "\n"))
+  expect_match(words(page), "100% of it [x] #1 &amp; C#", fixed = TRUE)
+  expect_match(page, "quarto-category\">a_b<", fixed = TRUE)
+  skip_without_typst()
+  expect_gt(file.size(rmarkdown::render(file, folio_pdf(), quiet = TRUE)), 10000)
+  expect_gt(file.size(rmarkdown::render(file, folio_pdf(mode = "dark", toc = FALSE), quiet = TRUE)), 10000)
+})
+
+test_that("sizes for the PDF are ones Typst understands", {
+  expect_equal(unit("0.8\\linewidth"), "80%")
+  expect_equal(unit("\\textwidth"), "100%")
+  expect_equal(unit(400), "400px")
+  expect_equal(unit("50%"), "50%")
+  expect_null(unit(NULL))
+})
+
+test_that("this copy of the look matches the Quarto extension", {
+  ext <- file.path("..", "..", "..", "_extensions", "folio")
+  skip_if_not(dir.exists(ext))
+  for (file in c("folio.html", "folio.lua", "typst-template.typ", "typst-show.typ")) {
+    expect_identical(readLines(file.path(ext, file)), readLines(asset(file)), info = "Run r/tools/update.sh")
+  }
+})

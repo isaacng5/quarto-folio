@@ -1,0 +1,49 @@
+---
+title: "Title"
+subtitle: "One line on what it shows"
+author: "Your name"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  foliodown::folio_html: default
+  foliodown::folio_pdf: default
+folio-mode: light
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+```
+
+## Introduction
+
+Write as you normally would. Knit makes the web page, and the arrow beside it makes the PDF. Change `folio-mode` to `paper`, `dark` or `auto` for other colours.
+
+## Figures and tables
+
+Give a chart a name and a caption, and it gets a number and a place in the side panel. Figure \@ref(fig:cars) is one. The first sentence of the caption is its title there.
+
+```{r cars, fig.cap="Stopping distance against speed. Faster cars need much longer to stop."}
+plot(cars, pch = 19, col = "#2A4A3A", xlab = "Speed (mph)", ylab = "Distance (feet)", bty = "n")
+```
+
+Data frames print as tables on their own. Table \@ref(tab:slowest) takes its caption from the chunk option `tab.cap`.
+
+```{r slowest, tab.cap="The slowest cars. Speeds are in miles per hour, distances in feet."}
+head(cars, 4)
+```
+
+## Tabs {.tabset}
+
+### One
+
+Put related things side by side.
+
+### Two
+
+Readers click to switch. On paper, each tab prints under its own heading.
+
+## Notes
+
+::: {.callout-tip}
+## Something worth knowing
+Boxes like this come in five kinds: note, tip, warning, important and caution.
+:::

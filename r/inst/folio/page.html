@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="$if(lang)$$lang$$else$en$endif$"$if(dir)$ dir="$dir$"$endif$>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+$for(author-meta)$
+<meta name="author" content="$author-meta$">
+$endfor$
+$if(date-meta)$
+<meta name="dcterms.date" content="$date-meta$">
+$endif$
+$if(description-meta)$
+<meta name="description" content="$description-meta$">
+$endif$
+$if(keywords)$
+<meta name="keywords" content="$for(keywords)$$keywords$$sep$, $endfor$">
+$endif$
+<title>$if(title-prefix)$$title-prefix$ – $endif$$pagetitle$</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"]{width: 0.8em; margin: 0 0.8em 0.2em -1em; vertical-align: middle;}
+div.csl-entry{clear: both;}
+.hanging-indent div.csl-entry{margin-left: 2em; text-indent: -2em;}
+div.csl-left-margin{min-width: 2em; float: left;}
+div.csl-right-inline{margin-left: 2em; padding-left: 1em;}
+div.csl-indent{margin-left: 2em;}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+</style>
+$-- The same two lines folio.lua adds in Quarto: the colours, before anything is
+$-- drawn, and the one web font, loaded in the background.
+<script>(function(){var m="$folio-mode$";try{var s=localStorage.getItem("folio-mode");if(s==="light"||s==="dark"||s==="paper")m=s;}catch(e){}if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.mode=m;})();</script>
+<link data-external="1" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@1,7..72,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+$for(header-includes)$
+$header-includes$
+$endfor$
+<style>
+.code-fold > summary{cursor: pointer; font-size: .875em; margin-bottom: .4rem;}
+.folio-picture img, .html-widget{border-radius: 12px;}
+.html-widget.plotly{width: 100% !important;}
+.quarto-figure-left figure > div{text-align: left;}
+.quarto-figure-right figure > div{text-align: right;}
+.quarto-figure-center figure.quarto-float-fig > div{text-align: center;}
+main.content .quarto-float img[style]{margin: 0 !important;}
+a.lightbox{cursor: zoom-in;}
+#TOC .toc-section-number{margin-right: .4em;}
+</style>
+$for(css)$
+<link rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body class="quarto-light">
+$for(include-before)$
+$include-before$
+$endfor$
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article$if(toc)$ toc-left$endif$">
+$if(toc)$
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+<nav id="TOC" role="doc-toc" data-toc-expanded="99">
+<h2 id="toc-title">$if(toc-title)$$toc-title$$else$Contents$endif$</h2>
+$table-of-contents$
+</nav>
+</div>
+$endif$
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar"></div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+$if(title)$
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title-banner">
+<div class="quarto-title column-body">
+<h1 class="title">$title$</h1>
+$if(subtitle)$
+<p class="subtitle lead">$subtitle$</p>
+$endif$
+$if(categories)$
+<div class="quarto-categories">
+$for(categories)$
+<div class="quarto-category">$categories$</div>
+$endfor$
+</div>
+$endif$
+</div>
+</div>
+$if(folio-places)$
+<div class="quarto-title-meta-author">
+<div class="quarto-title-meta-heading">$labels.authors$</div>
+<div class="quarto-title-meta-heading">$labels.affiliations$</div>
+$for(by-author)$
+<div class="quarto-title-meta-contents"><p class="author">$by-author.name.literal$</p></div>
+<div class="quarto-title-meta-contents">$for(by-author.affiliations)$<p class="affiliation">$by-author.affiliations.name$</p>$endfor$</div>
+$endfor$
+</div>
+$endif$
+<div class="quarto-title-meta">
+$if(folio-places)$
+$else$
+$if(by-author)$
+<div>
+<div class="quarto-title-meta-heading">$labels.authors$</div>
+<div class="quarto-title-meta-contents">
+$for(by-author)$
+<p>$by-author.name.literal$</p>
+$endfor$
+</div>
+</div>
+$endif$
+$endif$
+$if(date)$
+<div>
+<div class="quarto-title-meta-heading">$labels.published$</div>
+<div class="quarto-title-meta-contents"><p class="date">$date$</p></div>
+</div>
+$endif$
+</div>
+$if(abstract)$
+<div>
+<div class="abstract">
+<div class="block-title">$labels.abstract$</div>
+$abstract$
+</div>
+</div>
+$endif$
+</header>
+$endif$
+$body$
+</main>
+</div>
+$for(include-after)$
+$include-after$
+$endfor$
+$if(math)$
+<script>(function(){var s=document.createElement("script");s.src="$mathjax-url$";document.head.appendChild(s);})();</script>
+$endif$
+</body>
+</html>

@@ -1,0 +1,5 @@
+name: folio
+description: >
+  A report with the contents on one side, every figure and table on the other,
+  and light, dark and paper colours. Also makes a PDF that looks the same.
+create_dir: false

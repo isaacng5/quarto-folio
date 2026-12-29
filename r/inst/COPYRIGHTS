@@ -1,0 +1,18 @@
+folio itself, meaning everything not listed here, is copyright Isaac Ng and
+under the MIT licence in the LICENSE file.
+
+inst/folio/folio.css is folio's own styling compiled together with
+  Bootstrap, copyright The Bootstrap Authors, MIT licence, https://getbootstrap.com
+  Quarto's HTML styles, copyright Posit Software, PBC, MIT licence, https://quarto.org
+  GLightbox, copyright Biati Digital, MIT licence, https://github.com/biati-digital/glightbox
+
+inst/folio/bootstrap.min.js
+  Bootstrap, copyright The Bootstrap Authors, MIT licence. It includes Popper,
+  copyright Federico Zivolo and contributors, MIT licence, https://popper.js.org
+
+inst/folio/glightbox.min.js
+  GLightbox, copyright Biati Digital, MIT licence
+
+inst/folio/fonts
+  Fixed weights cut from Inter, copyright The Inter Project Authors, under the
+  SIL Open Font License 1.1 in inst/folio/fonts/OFL.txt, https://rsms.me/inter/

@@ -4,3 +4,5 @@
 /*_files/
 .quarto/
 .DS_Store
+*.Rcheck/
+*.tar.gz

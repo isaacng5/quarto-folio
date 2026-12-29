@@ -1,0 +1,67 @@
+---
+title: "A test"
+author:
+  - name: Ada
+    affiliation: London
+  - name: Grace
+date: "1 May 2026"
+bibliography: refs.bib
+---
+
+# Start {#start}
+
+See Figure \@ref(fig:one), @fig-two, Table \@ref(tab:rows), @tbl-new, Equation \@ref(eq:e) and Section \@ref(tabs). As @smith2020 says.
+
+```{r one, fig.cap="First chart. More about it, see Table \\@ref(tab:rows)."}
+plot(1)
+```
+
+```{r}
+#| label: fig-two
+#| fig-cap: "Second chart. More."
+plot(2)
+```
+
+```{r three, fig.cap="A pair.", fig.show="hold", out.width="45%"}
+plot(3)
+plot(4)
+```
+
+```{r rows}
+knitr::kable(head(cars, 3), caption = "From kable. More.")
+```
+
+```{r}
+#| label: tbl-new
+#| tbl-cap: "From a chunk option. More."
+head(iris, 3)
+```
+
+$$ y = x^2 (\#eq:e) $$
+
+# Tabs {#tabs .tabset}
+
+## First tab
+
+One.
+
+## Second tab
+
+Two.
+
+# After
+
+::: {.callout-warning}
+## Mind out
+Careful.
+:::
+
+> Quote.
+
+```{r code}
+sum(1:3)
+```
+
+![By hand. No number.](pic.png)
+
+# References
