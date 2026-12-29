@@ -2,7 +2,9 @@
 
 `folio` is a Quarto format for HTML documents. You write your `.qmd` or `.Rmd` exactly as before, and the page comes out easier to read and easier to move around.
 
-![A folio document in paper mode](screenshots/folio-paper.png)
+**[See the live demo](https://isaacng5.github.io/folio/)**
+
+[![A folio document in paper mode](screenshots/folio-paper.png)](https://isaacng5.github.io/folio/)
 
 What it adds to the HTML:
 
