@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Isaac Ng">
+<meta name="dcterms.date" content="2026-12-29">
+
+<title>Ozone, heat and wind in New York, summer 1973</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="template_files/libs/clipboard/clipboard.min.js"></script>
+<script src="template_files/libs/quarto-html/quarto.js"></script>
+<script src="template_files/libs/quarto-html/popper.min.js"></script>
+<script src="template_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="template_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="template_files/libs/quarto-html/quarto-syntax-highlighting-7fd0fe4245b865325b8ce8dccb604d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="template_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="template_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="template_files/libs/bootstrap/bootstrap-8d9bbd3d5c043c46c6f01cacc2c0fdb1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="template_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="template_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="template_files/libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script>(function(){var m="light";try{var s=localStorage.getItem("folio-mode");if(s==="light"||s==="dark"||s==="paper")m=s;}catch(e){}if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.mode=m;})();</script>
+
+
+</head>
+
+<body>
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Ozone, heat and wind in New York, summer 1973</h1>
+            <p class="subtitle lead">What five months of daily readings say about the weather that makes ozone worse</p>
+                                <div class="quarto-categories">
+                <div class="quarto-category">Air quality</div>
+                <div class="quarto-category">Public health</div>
+                <div class="quarto-category">R</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Isaac Ng </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 29, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  <div>
+    <div class="abstract">
+      <div class="block-title">Abstract</div>
+      <p>Ground level ozone irritates the lungs and is worst on certain kinds of day. Using 153 days of readings from New York between May and September 1973, this short analysis asks which weather conditions went with high ozone. Ozone climbed through the summer, peaked in July and August, and was highest on hot, still, sunny days. Together, temperature, wind and sunlight explained about two thirds of the day to day variation in log ozone. The data come from a single summer and a handful of monitoring sites, so the results describe that summer rather than predict any other.</p>
+    </div>
+  </div>
+  
+  </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
+  <ul class="collapse">
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#missing-values" id="toc-missing-values" class="nav-link" data-scroll-target="#missing-values">Missing values</a></li>
+  <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
+  <ul class="collapse">
+  <li><a href="#across-the-summer" id="toc-across-the-summer" class="nav-link" data-scroll-target="#across-the-summer">Across the summer</a></li>
+  <li><a href="#heat" id="toc-heat" class="nav-link" data-scroll-target="#heat">Heat</a></li>
+  <li><a href="#wind" id="toc-wind" class="nav-link" data-scroll-target="#wind">Wind</a></li>
+  <li><a href="#sunlight" id="toc-sunlight" class="nav-link" data-scroll-target="#sunlight">Sunlight</a></li>
+  <li><a href="#sec-model" id="toc-sec-model" class="nav-link" data-scroll-target="#sec-model">Putting it together</a></li>
+  <li><a href="#the-worst-days" id="toc-the-worst-days" class="nav-link" data-scroll-target="#the-worst-days">The worst days</a></li>
+  </ul></li>
+  <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion">Discussion</a>
+  <ul class="collapse">
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<section id="introduction" class="level2">
+<h2 data-anchor-id="introduction">Introduction</h2>
+<p>Ozone high in the atmosphere shields us from ultraviolet light. Down at street level it does harm. It forms when sunlight drives reactions between nitrogen oxides and volatile organic compounds, both of which come largely from traffic and industry. Breathing it inflames the airways, and people with asthma or other lung conditions tend to feel it first.</p>
+<p>Because sunlight drives the chemistry, ozone is a summer problem, and some summer days are much worse than others. This document looks at one well known record of that pattern: daily readings taken in New York in 1973, which ship with R as the <code>airquality</code> dataset. The question is simple. On the days when ozone was high, what was the weather doing?</p>
+</section>
+<section id="methods" class="level2">
+<h2 data-anchor-id="methods">Methods</h2>
+<section id="data" class="level3">
+<h3 data-anchor-id="data">Data</h3>
+<p>The dataset holds 153 days, from 1 May to 30 September 1973. Each day has four measurements:</p>
+<ul>
+<li><strong>Ozone</strong>: mean ozone in parts per billion between 1 pm and 3 pm, measured on Roosevelt Island.</li>
+<li><strong>Solar radiation</strong>: in Langleys, between 8 am and noon, measured in Central Park.</li>
+<li><strong>Wind</strong>: average speed in miles per hour, measured at LaGuardia Airport.</li>
+<li><strong>Temperature</strong>: the daily maximum, measured at LaGuardia Airport. I converted it from Fahrenheit to Celsius.</li>
+</ul>
+<p>The ozone figures came from the New York State Department of Conservation and the weather figures from the National Weather Service <span class="citation" data-cites="chambers1983">(<a href="#ref-chambers1983" role="doc-biblioref">Chambers et al. 1983</a>)</span>.</p>
+</section>
+<section id="missing-values" class="level3">
+<h3 data-anchor-id="missing-values">Missing values</h3>
+<p>Ozone is missing on 37 days, about a quarter of the summer, and solar radiation on a few more. <a href="#tbl-missing" class="quarto-xref">Table&nbsp;1</a> gives the counts. I did not fill the gaps. Every summary uses whatever readings exist for that measure, and the <a href="#sec-model">model below</a> uses only the 111 days with all four.</p>
+<div class="cell">
+<div id="tbl-missing" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-missing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Missing readings by measure. Ozone has by far the most gaps.
+</figcaption>
+<div aria-describedby="tbl-missing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="kable-table">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">Days recorded</th>
+<th style="text-align: right;">Days missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ozone</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Solar radiation</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wind</td>
+<td style="text-align: right;">153</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Temperature</td>
+<td style="text-align: right;">153</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="analysis" class="level3">
+<h3 data-anchor-id="analysis">Analysis</h3>
+<p>I started with plots and correlations, then fitted a linear regression of log ozone on temperature, wind speed and solar radiation. Ozone is skewed, with a long tail of bad days, and taking the log makes the model fit far better. It also means each coefficient reads as a percentage change in ozone.</p>
+</section>
+</section>
+<section id="results" class="level2">
+<h2 data-anchor-id="results">Results</h2>
+<section id="across-the-summer" class="level3">
+<h3 data-anchor-id="across-the-summer">Across the summer</h3>
+<p>Ozone was low in May and June, rose sharply in July, stayed high through August and fell back in September (<a href="#fig-season" class="quarto-xref">Figure&nbsp;1</a>). The worst single day was 25 August, at 168 parts per billion.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-season" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-season-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="template_files/figure-html/fig-season-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Daily ozone through the summer of 1973. Each point is one day; the line is a smoothed trend, and gaps are days with no reading."><img src="template_files/figure-html/fig-season-1.png" class="img-fluid figure-img" width="1440"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-season-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Daily ozone through the summer of 1973. Each point is one day; the line is a smoothed trend, and gaps are days with no reading.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#tbl-month" class="quarto-xref">Table&nbsp;2</a> gives the monthly averages. July and August were the hottest and stillest months, and also the worst for ozone.</p>
+<div class="cell">
+<div id="tbl-month" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-month-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Monthly averages. Each figure uses every day with a reading for that measure.
+</figcaption>
+<div aria-describedby="tbl-month-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="kable-table">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Month</th>
+<th style="text-align: right;">Ozone (ppb)</th>
+<th style="text-align: right;">Max temp (°C)</th>
+<th style="text-align: right;">Wind (mph)</th>
+<th style="text-align: right;">Solar (Langleys)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">May</td>
+<td style="text-align: right;">23.6</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: right;">11.6</td>
+<td style="text-align: right;">181</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">June</td>
+<td style="text-align: right;">29.4</td>
+<td style="text-align: right;">26.2</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">190</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">July</td>
+<td style="text-align: right;">59.1</td>
+<td style="text-align: right;">28.8</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">216</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">August</td>
+<td style="text-align: right;">60.0</td>
+<td style="text-align: right;">28.9</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">172</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">September</td>
+<td style="text-align: right;">31.4</td>
+<td style="text-align: right;">24.9</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">167</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="heat" class="level3">
+<h3 data-anchor-id="heat">Heat</h3>
+<p>Temperature tracked ozone more closely than anything else, with a correlation of 0.7. On days that reached 30 °C or more, ozone averaged 79 parts per billion, against 31 on cooler days. The rise is not a straight line. Ozone barely moves until about 25 °C, then climbs steeply (<a href="#fig-temp" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-temp" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-temp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="template_files/figure-html/fig-temp-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Ozone against the day’s maximum temperature. The curve bends upwards above about 25 °C, where hot days start to bring much more ozone."><img src="template_files/figure-html/fig-temp-1.png" class="img-fluid figure-img" width="1440"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-temp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Ozone against the day’s maximum temperature. The curve bends upwards above about 25 °C, where hot days start to bring much more ozone.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="wind" class="level3">
+<h3 data-anchor-id="wind">Wind</h3>
+<p>Wind pulled the other way (correlation -0.6). Calm days let ozone build up over the city, while breezy days carried it away. Every reading above 100 parts per billion came on a day with wind under 10 miles per hour (<a href="#fig-wind" class="quarto-xref">Figure&nbsp;3</a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-wind" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-wind-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="template_files/figure-html/fig-wind-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Ozone against average wind speed. High readings cluster on calm days."><img src="template_files/figure-html/fig-wind-1.png" class="img-fluid figure-img" width="1440"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wind-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Ozone against average wind speed. High readings cluster on calm days.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sunlight" class="level3">
+<h3 data-anchor-id="sunlight">Sunlight</h3>
+<p>Sunlight mattered less on its own (correlation 0.35). Plenty of sunny days had little ozone, but every day above 100 parts per billion had more morning sun than average (<a href="#fig-sun" class="quarto-xref">Figure&nbsp;4</a>). That fits the chemistry: sunlight makes high ozone possible, and heat and still air decide whether it actually builds up.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-sun" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sun-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="template_files/figure-html/fig-sun-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Ozone against morning solar radiation. Sun alone does not guarantee high ozone, but the worst days were sunny ones."><img src="template_files/figure-html/fig-sun-1.png" class="img-fluid figure-img" width="1440"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sun-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Ozone against morning solar radiation. Sun alone does not guarantee high ozone, but the worst days were sunny ones.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-model" class="level3">
+<h3 data-anchor-id="sec-model">Putting it together</h3>
+<p>The regression in <a href="#tbl-model" class="quarto-xref">Table&nbsp;3</a> uses all three measures at once, on the 111 complete days. Holding the other two fixed:</p>
+<ul>
+<li>each extra degree of heat went with about 9.3% more ozone;</li>
+<li>each extra mile per hour of wind went with about 6% less;</li>
+<li>each extra 100 Langleys of sunlight went with about 28.6% more.</li>
+</ul>
+<p>Together they explain about 66% of the variation in log ozone from one day to the next.</p>
+<div class="cell">
+<div id="tbl-model" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Regression of log ozone on weather. The percentage column turns each coefficient into the change in ozone for one more unit.
+</figcaption>
+<div aria-describedby="tbl-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="kable-table">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 25%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Term</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. error</th>
+<th style="text-align: left;">Change in ozone (%)</th>
+<th style="text-align: left;">p value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Intercept</td>
+<td style="text-align: right;">1.3113</td>
+<td style="text-align: right;">0.3757</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Max temp (per °C)</td>
+<td style="text-align: right;">0.0885</td>
+<td style="text-align: right;">0.0110</td>
+<td style="text-align: left;">9.3</td>
+<td style="text-align: left;">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wind (per mph)</td>
+<td style="text-align: right;">-0.0616</td>
+<td style="text-align: right;">0.0157</td>
+<td style="text-align: left;">-6.0</td>
+<td style="text-align: left;">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Solar radiation (per Langley)</td>
+<td style="text-align: right;">0.0025</td>
+<td style="text-align: right;">0.0006</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">&lt; 0.001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="the-worst-days" class="level3">
+<h3 data-anchor-id="the-worst-days">The worst days</h3>
+<p><a href="#tbl-worst" class="quarto-xref">Table&nbsp;4</a> lists the ten days with the highest ozone. Every one was warm, with a maximum of at least 26 °C, and every one was calm, with wind of 8 miles per hour or less.</p>
+<div class="cell">
+<div id="tbl-worst" class="cell quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-worst-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: The ten highest ozone days of the summer. Warm, still days fill the list.
+</figcaption>
+<div aria-describedby="tbl-worst-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div class="kable-table">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Date</th>
+<th style="text-align: right;">Ozone (ppb)</th>
+<th style="text-align: right;">Max temp (°C)</th>
+<th style="text-align: right;">Wind (mph)</th>
+<th style="text-align: right;">Solar (Langleys)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">25 August</td>
+<td style="text-align: right;">168</td>
+<td style="text-align: right;">27.2</td>
+<td style="text-align: right;">3.4</td>
+<td style="text-align: right;">238</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 July</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">28.9</td>
+<td style="text-align: right;">4.1</td>
+<td style="text-align: right;">269</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7 August</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">31.7</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">255</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">29 August</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">34.4</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">225</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">30 May</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">26.1</td>
+<td style="text-align: right;">5.7</td>
+<td style="text-align: right;">223</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9 August</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">32.2</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">207</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">25 July</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">29.4</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">223</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8 July</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">33.3</td>
+<td style="text-align: right;">6.3</td>
+<td style="text-align: right;">267</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9 July</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">33.3</td>
+<td style="text-align: right;">5.7</td>
+<td style="text-align: right;">272</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 September</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">32.8</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">167</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+</section>
+<section id="discussion" class="level2">
+<h2 data-anchor-id="discussion">Discussion</h2>
+<p>The picture is consistent. Ozone in New York that summer was highest on hot, calm, sunny days and lowest on cool, windy ones, and three ordinary weather readings explain most of the difference between a good day and a bad one. None of this is new. It is the textbook account of how ground level ozone behaves, and that is part of why the dataset is so often used for teaching.</p>
+<p>The practical point still holds today. Ozone warnings tend to follow heat. A forecast of a hot, still afternoon is a fair signal that people with lung conditions should take care outdoors, especially later in the day.</p>
+<section id="limitations" class="level3">
+<h3 data-anchor-id="limitations">Limitations</h3>
+<ul>
+<li><strong>One summer, one city.</strong> These are five months of readings from a single year. They describe 1973 and nothing more.</li>
+<li><strong>Different sites.</strong> Ozone, wind and temperature were measured in different places, so a reading may not match the air someone actually breathed.</li>
+<li><strong>Missing days.</strong> A quarter of the ozone readings are missing. If they were missing for reasons linked to the weather, the averages could be off.</li>
+<li><strong>No emissions data.</strong> The traffic and industry that supply the raw ingredients are not in the data at all, so the model cannot separate weather from what was being emitted.</li>
+<li><strong>Association, not cause.</strong> The regression shows which conditions went together. The causal story comes from atmospheric chemistry, not from this analysis.</li>
+</ul>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 data-anchor-id="conclusion">Conclusion</h2>
+<p>In the summer of 1973, New York’s worst ozone days were its hottest and stillest. Temperature mattered most, wind worked against ozone, and sunlight set the conditions for both. It is a small dataset, but it shows clearly why ozone is treated as a hot weather problem.</p>
+</section>
+<section id="references" class="level2">
+<h2 data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-chambers1983" class="csl-entry" role="listitem">
+Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. <em>Graphical Methods for Data Analysis</em>. Wadsworth.
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script>
+(function () {
+  var root = document.documentElement, body = document.body;
+  var main = document.getElementById('quarto-document-content');
+  if (!main) return;
+
+  // Breakpoints, kept in step with folio.scss.
+  // Wide: both panels. Middle: one at a time. Narrow: panels open over the page.
+  var WIDE = window.matchMedia('(min-width: 1180px)');
+  var NARROW = window.matchMedia('(max-width: 899.98px)');
+  var CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+  }
+  function svg(path) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+  var ICON = {
+    left: svg('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>'),
+    right: svg('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>'),
+    light: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
+    dark: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    paper: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+    expand: svg('<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>'),
+    collapse: svg('<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>')
+  };
+  function btn(key, icon, text) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'folio-btn'; b.dataset.folio = key;
+    b.innerHTML = icon; label(b, text);
+    return b;
+  }
+  function label(b, text) { b.title = text; b.setAttribute('aria-label', text); }
+  function shown(el) { return el.getClientRects().length > 0; }
+
+  // ---- Title block and bar ----
+  var header = document.getElementById('title-block-header');
+  if (header && !main.contains(header)) {
+    header.classList.remove('page-columns', 'page-full', 'toc-left');
+    header.querySelectorAll('.page-columns, .page-full').forEach(function (el) { el.classList.remove('page-columns', 'page-full'); });
+    main.insertBefore(header, main.firstChild);
+    body.classList.add('folio-banner-in-main');
+  }
+  var margin = document.getElementById('quarto-margin-sidebar');
+  var leftPanel = document.getElementById('quarto-sidebar-toc-left');
+  var titleEl = document.querySelector('#title-block-header .title');
+  var bar = document.createElement('header');
+  bar.className = 'folio-bar';
+  var leftBtn = leftPanel ? btn('left', ICON.left, 'Hide contents') : null;
+  if (leftBtn) bar.appendChild(leftBtn);
+  var home = document.createElement('a');
+  home.className = 'folio-bar__title'; home.href = '#';
+  home.textContent = titleEl ? titleEl.textContent.trim() : document.title;
+  home.addEventListener('click', function (e) {
+    e.preventDefault(); release(); unpin();
+    window.scrollTo({ top: 0, behavior: ease() });
+  });
+  bar.appendChild(home);
+  var prog = document.createElement('div');
+  prog.className = 'folio-progress';
+  bar.appendChild(prog);
+
+  // In a website the bar sits under the site's own navigation instead of covering it.
+  var site = document.getElementById('quarto-header');
+  function fitSite() { if (site) root.style.setProperty('--folio-site', site.offsetHeight + 'px'); }
+  if (site) { site.parentNode.insertBefore(bar, site.nextSibling); body.classList.add('folio-in-site'); fitSite(); }
+  else body.insertBefore(bar, body.firstChild);
+  body.classList.add('folio-has-bar');
+
+  function progress() {
+    var h = root.scrollHeight - window.innerHeight;
+    prog.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+    bar.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
+
+  // ---- Keeping the reader's place while the text reflows ----
+  // The spot is whatever sits on a line about a third of the way down the
+  // screen, plus how far through that element the line falls.
+  var LEAF = 'p, li, h1, h2, h3, h4, h5, h6, pre, tr, dt, dd, figcaption, caption, img, svg, canvas, iframe, .html-widget';
+  var spot = null, holdId = 0, holding = false;
+  function readingLine() { var o = offset(); return o + (window.innerHeight - o) * .3; }
+  function findSpot() {
+    if (window.scrollY < 8) return { top: true };
+    var y0 = readingLine();
+    for (var i = 0; i < 40; i++) {
+      var y = y0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 8;
+      var hits = document.elementsFromPoint(window.innerWidth / 2, y);
+      for (var j = 0; j < hits.length; j++) {
+        if (!main.contains(hits[j])) continue;
+        var el = hits[j].closest(LEAF);
+        if (!el || !main.contains(el)) continue;
+        var r = el.getBoundingClientRect();
+        if (r.height) return { el: el, part: (y - r.top) / r.height, y: y };
+      }
+    }
+    return null;
+  }
+  function release() { holdId++; holding = false; root.classList.remove('folio-holding'); }
+  function hold(s, ms) {
+    release();
+    if (!s) return;
+    var id = holdId, until = performance.now() + ms;
+    holding = true;
+    root.classList.add('folio-holding');
+    (function step() {
+      if (id !== holdId) return;
+      if (s.top) {
+        if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        var r = s.el.getBoundingClientRect();
+        var y = s.y < window.innerHeight * .9 ? s.y : readingLine();
+        var d = r.top + r.height * s.part - y;
+        if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: 'instant' });
+      }
+      if (performance.now() < until) requestAnimationFrame(step);
+      else { release(); spot = findSpot(); }
+    })();
+  }
+
+  // ---- In-page links: contents, figures, cross references, footnotes ----
+  function ease() { return CALM.matches ? 'instant' : 'smooth'; }
+  function offset() { return Math.round(bar.getBoundingClientRect().bottom) + 16; }
+  function find(hash) {
+    var id = (hash || '').slice(1), el = id && document.getElementById(id);
+    if (!id || el) return el || null;
+    try { return document.getElementById(decodeURIComponent(id)); } catch (e) { return null; }
+  }
+  // Open whatever the target is folded inside: a tab, a callout or a details block.
+  function reveal(el) {
+    for (var p = el; p && p !== main; p = p.parentElement) {
+      if (p.tagName === 'DETAILS') p.open = true;
+      if (p.classList.contains('tab-pane') && !p.classList.contains('active')) {
+        var tab = document.querySelector('[data-bs-toggle="tab"][data-bs-target="#' + p.id + '"]');
+        if (tab) tab.click();
+      }
+      if (p.classList.contains('callout-collapse') && !p.classList.contains('show')) {
+        p.classList.add('show');
+        var head = p.parentElement.querySelector('.callout-header');
+        if (head) { head.classList.remove('collapsed'); head.setAttribute('aria-expanded', 'true'); }
+      }
+    }
+  }
+  function goTo(el, hash) {
+    release();
+    reveal(el);
+    var to = (el.tagName === 'SECTION' && el.querySelector('h1, h2, h3, h4, h5, h6')) || el;
+    window.scrollTo({ top: Math.max(0, window.scrollY + to.getBoundingClientRect().top - offset()), behavior: ease() });
+    if (hash && hash !== location.hash) { try { history.pushState(null, '', hash); } catch (e) {} }
+    // Move keyboard focus too, as the browser would for an ordinary link.
+    if (!to.matches('a[href], button, input, [tabindex]')) {
+      to.tabIndex = -1;
+      to.addEventListener('blur', function () { to.removeAttribute('tabindex'); }, { once: true });
+    }
+    to.focus({ preventScroll: true });
+    if (el.matches('.quarto-float, .quarto-layout-panel, figure, table, .cell-output-display')) {
+      el.classList.remove('folio-flash'); void el.offsetWidth; el.classList.add('folio-flash');
+    }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.dataset.bsToggle) return;
+    var el = find(a.getAttribute('href'));
+    if (!el) return;
+    a.classList.add('noZensmooth');
+    e.preventDefault();
+    closeDrawer();
+    unpin();
+    tocLinks.forEach(function (l) { if (l.a === a) tocPin = l; });
+    railLinks.forEach(function (l) { if (l.a === a) railPin = l; });
+    goTo(el, a.hash);
+    spy();
+  });
+  function land() { var el = find(location.hash); if (el && !shown(el)) goTo(el); }
+  window.addEventListener('hashchange', land);
+
+  // ---- Contents ----
+  var tocLinks = [], railLinks = [], tocPin = null, railPin = null;
+  var toc = document.getElementById('TOC');
+  if (toc) {
+    // Quarto tracks the current section by toggling the same classes on scroll.
+    // Without this class it stands down and folio is the only one doing it.
+    toc.classList.remove('toc-active');
+    toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      var el = find(a.getAttribute('href'));
+      if (el) tocLinks.push({ a: a, el: (el.tagName === 'SECTION' && el.querySelector('h1, h2, h3, h4, h5, h6')) || el, on: a.classList.contains('active') });
+    });
+    toc.querySelectorAll('ul.collapse').forEach(function (ul) { ul.classList.remove('collapse'); });
+    var tocTitle = document.getElementById('toc-title');
+    if (tocTitle) {
+      var head = document.createElement('div');
+      head.className = 'folio-panel-head';
+      tocTitle.parentNode.insertBefore(head, tocTitle);
+      head.appendChild(tocTitle);
+    }
+    if (tocTitle && toc.querySelector('ul ul')) {
+      var foldBtn = btn('fold', ICON.collapse, 'Collapse all');
+      head.appendChild(foldBtn);
+      var setFold = function (on, save) {
+        body.classList.toggle('folio-toc-collapsed', on);
+        foldBtn.innerHTML = on ? ICON.expand : ICON.collapse;
+        label(foldBtn, on ? 'Expand all' : 'Collapse all');
+        if (save) store('folio-toc-collapsed', on ? '1' : '0');
+      };
+      var folded = store('folio-toc-collapsed');
+      setFold(folded ? folded === '1' : Number(toc.dataset.tocExpanded || 99) <= 1, false);
+      foldBtn.addEventListener('click', function () { setFold(!body.classList.contains('folio-toc-collapsed'), true); });
+    }
+  }
+
+  // ---- Tables ----
+  // Columns are counted by position, so a heading that spans two columns
+  // does not push the ones after it out of line.
+  function spread(row) {
+    var out = [];
+    [].forEach.call(row.cells, function (x) {
+      if (x.colSpan === 1) out.push(x); else for (var i = 0; i < x.colSpan; i++) out.push(null);
+    });
+    return out;
+  }
+  var numeric = /^[<>≤≥~±+\-−]?\s*(?:\d[\d.,]*|\.\d+)(?:e[+\-−]?\d+)?\s*%?$/i;
+  main.querySelectorAll('table').forEach(function (table) {
+    if (!table.tBodies.length || table.querySelector('[rowspan]:not([rowspan="1"])')) return;
+    var bodyRows = [].map.call(table.tBodies[0].rows, spread), all = [].map.call(table.rows, spread);
+    var cols = Math.max.apply(null, [0].concat(bodyRows.map(function (r) { return r.length; })));
+    for (var c = 0; c < cols; c++) {
+      var seen = 0, ok = true;
+      for (var r = 0; r < bodyRows.length && ok; r++) {
+        if (!bodyRows[r][c]) continue;
+        var text = bodyRows[r][c].textContent.trim();
+        if (text === '' || text === 'NA' || text === '—') continue;
+        seen++;
+        ok = numeric.test(text);
+      }
+      if (!seen || !ok) continue;
+      all.forEach(function (row, i) {
+        var x = row[c];
+        if (x) { x.style.textAlign = 'center'; if (i > 0 || x.tagName === 'TD') x.style.whiteSpace = 'nowrap'; }
+      });
+    }
+  });
+
+  var scrollers = [];
+  main.querySelectorAll('table').forEach(function (t) {
+    if (t.parentElement.closest('table')) return;
+    var box = t.closest('.kable-table, .cell-output-display');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'folio-scroll';
+      t.parentNode.insertBefore(box, t);
+      box.appendChild(t);
+    }
+    if (scrollers.indexOf(box) < 0) scrollers.push(box);
+  });
+  // Interactive tables are drawn later, so watch the boxes they will land in.
+  main.querySelectorAll('.cell-output-display').forEach(function (box) {
+    if (scrollers.indexOf(box) < 0 && box.querySelector('.html-widget')) scrollers.push(box);
+  });
+  function fade(box) {
+    box.classList.toggle('folio-scroll-more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2);
+  }
+  scrollers.forEach(function (box) {
+    box.addEventListener('scroll', function () { fade(box); }, { passive: true });
+  });
+
+  // ---- Figures and tables panel ----
+  // First sentence of a caption, without stopping at "vs." or "U.S.".
+  var ABBR = /(?:\.[a-z]|(?:^|[\s(])(?:vs|cf|ca|al|approx|dr|mr|mrs|ms|prof|st))\.$/i;
+  var ABBR_NO = /(?:^|[\s(])(?:no|nos|fig|figs|eq|eqs|vol|pp|p|ch|sec)\.$/i;
+  function split(text) {
+    var re = /[.!?]["'”’)\]]*\s+|[。！？]/g, m;
+    while ((m = re.exec(text))) {
+      var end = m.index + m[0].length, first = text.slice(0, end).trim(), next = text.charAt(end);
+      if (!next) break;
+      if (/[。！？]/.test(m[0])) return [first, text.slice(end).trim()];
+      var lower = next === next.toLowerCase() && next !== next.toUpperCase();
+      if (lower || ABBR.test(first) || (ABBR_NO.test(first) && /\d/.test(next))) continue;
+      return [first, text.slice(end).trim()];
+    }
+    return [text, ''];
+  }
+  function ownCaption(el) {
+    var fig = el.matches('figure, table') ? el : el.querySelector('figure');
+    var cap = fig && [].filter.call(fig.children, function (x) { return x.matches('figcaption, caption'); })[0];
+    return cap || (el.matches('.quarto-layout-panel') ? null : el.querySelector('figcaption, caption'));
+  }
+  var items = { fig: [], tbl: [] }, n = 0;
+  main.querySelectorAll('.quarto-layout-panel[id], .quarto-float, figure, .cell-output-display img, table').forEach(function (el) {
+    if (el.closest('[data-folio-seen], .html-widget, #title-block-header')) return;
+    if (el.tagName === 'IMG' && el.closest('table')) return;
+    var output = el.closest('.cell-output-display');
+    if (el.tagName === 'TABLE' && !output && !el.caption) return;
+    var target = el.matches('img, table') ? (output || el) : el;
+    target.dataset.folioSeen = '1';
+    if (el.matches('[id^="lst-"], .quarto-float-lst')) return;
+    var isTbl = el.matches('table, [id^="tbl-"], .quarto-float-tbl') || !!el.querySelector('figure.quarto-float-tbl');
+    var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+    var capEl = ownCaption(el), text = capEl ? capEl.textContent.trim() : '';
+    var no = isTbl ? 'Table' : 'Figure';
+    // Quarto joins the label to its number with a fixed space in every language.
+    var m = (capEl && /quarto-float-caption/.test(capEl.className) && text.match(/^([^\u00a0]{1,40}\u00a0[^\s:]*\d[a-z]?)(?:[^\w\s]?\s+([\s\S]*))?$/)) ||
+      text.match(/^((?:Figure|Table|Fig\.?)\s*[\w.]*\d\w*)\s*[:.]\s*([\s\S]*)$/i);
+    if (m) { no = m[1].replace(/\s+/g, ' '); text = m[2] || ''; }
+    text = (text || (img && img.alt) || '').replace(/\s+/g, ' ').trim();
+    var parts = split(text), title = parts[0].replace(/[.。]$/, '') || (isTbl ? 'Untitled table' : 'Untitled figure');
+    if (!target.id) target.id = 'folio-float-' + (++n);
+    (isTbl ? items.tbl : items.fig).push({ el: target, no: no, title: title, cap: parts[1], img: img && !isTbl ? img.currentSrc || img.src : null });
+  });
+
+  var rail = null, railName = items.fig.length && items.tbl.length ? 'Figures and tables' : items.fig.length ? 'Figures' : 'Tables';
+  // Quarto leaves the right column out when a page has no contents list.
+  if (!margin && main.parentElement.classList.contains('page-columns') && (items.fig.length || items.tbl.length)) {
+    margin = document.createElement('div');
+    margin.id = 'quarto-margin-sidebar';
+    margin.className = 'sidebar margin-sidebar';
+    main.parentElement.insertBefore(margin, main);
+  }
+  if (margin && (items.fig.length || items.tbl.length)) {
+    rail = document.createElement('nav');
+    rail.className = 'folio-rail';
+    rail.setAttribute('aria-label', railName);
+    var rhead = document.createElement('div');
+    rhead.className = 'folio-panel-head';
+    var rtitle = document.createElement('p');
+    rtitle.textContent = railName;
+    rhead.appendChild(rtitle);
+    rail.appendChild(rhead);
+    [items.fig, items.tbl].forEach(function (group) {
+      if (!group.length) return;
+      var ul = document.createElement('ul'); ul.className = 'folio-rail__list';
+      group.forEach(function (it) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = '#' + it.el.id;
+        a.title = (it.no + '. ' + it.title + (it.cap ? '. ' + it.cap : '')).replace(/\\[()]/g, '');
+        if (it.img) {
+          var th = document.createElement('span'); th.className = 'folio-rail__thumb';
+          th.style.backgroundImage = 'url("' + it.img + '")'; a.appendChild(th);
+        } else { a.classList.add('no-thumb'); }
+        var txt = document.createElement('span');
+        [['folio-rail__no', it.no], ['folio-rail__title', it.title], ['folio-rail__cap', it.cap]].forEach(function (p) {
+          if (!p[1]) return;
+          var sp = document.createElement('span'); sp.className = p[0]; sp.textContent = p[1]; txt.appendChild(sp);
+        });
+        a.appendChild(txt);
+        railLinks.push({ a: a, el: it.el, on: false });
+        li.appendChild(a); ul.appendChild(li);
+      });
+      rail.appendChild(ul);
+    });
+    margin.appendChild(rail);
+    if (items.fig.concat(items.tbl).some(function (it) { return it.cap; })) {
+      var capBtn = btn('captions', ICON.expand, 'Show captions');
+      rhead.appendChild(capBtn);
+      var setCaps = function (on, save) {
+        rail.classList.toggle('is-open', on);
+        capBtn.innerHTML = on ? ICON.collapse : ICON.expand;
+        label(capBtn, on ? 'Hide captions' : 'Show captions');
+        if (save) store('folio-captions', on ? '1' : '0');
+      };
+      setCaps(store('folio-captions') === '1', false);
+      capBtn.addEventListener('click', function () { setCaps(!rail.classList.contains('is-open'), true); });
+    }
+  }
+
+  // ---- Highlighting where the reader is ----
+  function keepInView(a) {
+    for (var p = a.parentElement; p && p !== body; p = p.parentElement) {
+      if (p.scrollHeight <= p.clientHeight + 1 || getComputedStyle(p).overflowY === 'visible') continue;
+      var r = p.getBoundingClientRect(), b = a.getBoundingClientRect();
+      if (b.top < r.top + 40) p.scrollTop += b.top - r.top - 40;
+      else if (b.bottom > r.bottom - 40) p.scrollTop += b.bottom - r.bottom + 40;
+    }
+  }
+  function light(links, test) {
+    links.forEach(function (l) {
+      var on = test(l);
+      if (on === l.on) return;
+      l.on = on;
+      l.a.classList.toggle('active', on);
+      if (on) keepInView(l.a);
+    });
+  }
+  function unpin() { tocPin = railPin = null; }
+  function spy() {
+    var h = window.innerHeight, max = root.scrollHeight - h, left = max - window.scrollY, span = Math.min(h, max);
+    // The last headings can never reach the top of the screen, so over the
+    // final stretch the line slides down the page to meet them, slowly at first.
+    var slide = span > 0 && left < span ? Math.pow(1 - left / span, 2) : 0;
+    var top = offset() + 120, line = top + (h - top) * slide, now = tocPin;
+    if (!now) tocLinks.forEach(function (l) {
+      if (shown(l.el) && (!now || l.el.getBoundingClientRect().top <= line)) now = l;
+    });
+    light(tocLinks, function (l) { return l === now; });
+    var lo = Math.min(h * .35, window.scrollY), hi = h * (.65 + .35 * slide);
+    light(railLinks, function (l) {
+      if (railPin) return l === railPin;
+      var r = l.el.getBoundingClientRect();
+      return r.height > 0 && r.bottom > lo && r.top < hi;
+    });
+  }
+
+  // ---- Colours ----
+  var modes = ['light', 'dark', 'paper'];
+  var names = { light: 'Light', dark: 'Dark', paper: 'Paper' };
+  var modeBtn = btn('mode', ICON.light, 'Light mode');
+  bar.appendChild(modeBtn);
+  function setMode(m, save) {
+    root.dataset.mode = m;
+    modeBtn.innerHTML = ICON[m];
+    var next = modes[(modes.indexOf(m) + 1) % modes.length];
+    label(modeBtn, names[m] + ' mode. Switch to ' + names[next].toLowerCase());
+    if (save) store('folio-mode', m);
+  }
+  setMode(modes.indexOf(root.dataset.mode) >= 0 ? root.dataset.mode : 'light', false);
+  modeBtn.addEventListener('click', function () {
+    setMode(modes[(modes.indexOf(root.dataset.mode) + 1) % modes.length], true);
+  });
+
+  // ---- Showing and hiding the panels ----
+  var tocOnRight = !!(toc && margin && margin.contains(toc));
+  var rightUsed = !!margin && (!!rail || margin.textContent.trim() !== '');
+  var rightName = tocOnRight ? (rail ? 'contents, ' + railName.toLowerCase() : 'contents') : rail ? railName.toLowerCase() : 'side panel';
+  var rightBtn = rightUsed ? btn('right', ICON.right, 'Hide ' + rightName) : null;
+  if (rightBtn) bar.appendChild(rightBtn);
+  if (!leftPanel) body.classList.add('folio-no-left');
+  if (!rightUsed) body.classList.add('folio-no-right');
+  if (main.querySelector('.column-margin, .margin-caption, div.aside, aside:not(.footnotes)')) body.classList.add('folio-has-notes');
+
+  function hidden(side) { return body.classList.contains('folio-hide-' + side); }
+  function setHide(side, on) {
+    var b = side === 'left' ? leftBtn : rightBtn;
+    if (!b) return;
+    body.classList.toggle('folio-hide-' + side, on);
+    b.setAttribute('aria-expanded', on ? 'false' : 'true');
+    label(b, (on ? 'Show ' : 'Hide ') + (side === 'left' ? 'contents' : rightName));
+  }
+  // What is open depends only on the width and the reader's saved choice, so
+  // a window that shrinks and grows again ends up where it started.
+  var tier = '';
+  function arrange() {
+    var t = WIDE.matches ? 'wide' : NARROW.matches ? 'narrow' : 'middle';
+    if (t === tier) return;
+    tier = t;
+    var left = t !== 'narrow' && !!leftBtn && store('folio-hide-left') !== '1';
+    setHide('left', !left);
+    setHide('right', t === 'narrow' || (t === 'middle' && left) || store('folio-hide-right') === '1');
+  }
+  var nudge;
+  function toggle(side) {
+    var show = hidden(side);
+    if (tier !== 'narrow') hold(findSpot(), 600);
+    if (show && tier !== 'wide') setHide(side === 'left' ? 'right' : 'left', true);
+    setHide(side, !show);
+    if (tier === 'wide') store('folio-hide-' + side, show ? '0' : '1');
+    // Interactive charts only redraw at their new width when told the window changed.
+    clearTimeout(nudge);
+    nudge = setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 450);
+  }
+  if (leftBtn) leftBtn.addEventListener('click', function () { toggle('left'); });
+  if (rightBtn) rightBtn.addEventListener('click', function () { toggle('right'); });
+
+  function closeDrawer(refocus) {
+    if (!NARROW.matches) return;
+    [['left', leftBtn], ['right', rightBtn]].forEach(function (s) {
+      if (!s[1] || hidden(s[0])) return;
+      setHide(s[0], true);
+      if (refocus) s[1].focus();
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(true); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.composedPath().some(function (x) { return x === bar || x === leftPanel || x === margin; })) closeDrawer();
+  });
+
+  // When a margin note needs the space, Quarto folds the panel into a small
+  // menu and names it after the contents. Give it the right name.
+  if (rail && !tocOnRight && 'MutationObserver' in window) {
+    new MutationObserver(function () {
+      var t = document.querySelector('#quarto-toc-toggle .quarto-sidebar-toggle-title');
+      if (!t) return;
+      var text = t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild : t.insertBefore(document.createTextNode(''), t.firstChild);
+      if (text.data !== railName) text.data = railName;
+    }).observe(margin.parentElement, { childList: true });
+  }
+
+  // ---- Scrolling and resizing ----
+  body.classList.add('folio-no-anim');
+  arrange();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('folio-no-anim'); }); });
+
+  var queued = false, held = null, settle, lastW = root.clientWidth;
+  function refresh() { progress(); spy(); if (!holding && !held) spot = findSpot(); }
+  window.addEventListener('scroll', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; refresh(); });
+  }, { passive: true });
+  // The reader's own scrolling always wins over holding their place.
+  ['wheel', 'touchmove', 'keydown'].forEach(function (type) {
+    window.addEventListener(type, function () { release(); unpin(); }, { passive: true });
+  });
+  window.addEventListener('popstate', function () { release(); unpin(); });
+
+  window.addEventListener('resize', function () {
+    progress();
+    // Phones fire this when the address bar slides away. Only width moves the text.
+    if (root.clientWidth === lastW) return;
+    lastW = root.clientWidth;
+    held = held || spot;
+    fitSite();
+    body.classList.add('folio-no-anim');
+    arrange();
+    hold(held, 250);
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      body.classList.remove('folio-no-anim');
+      held = null;
+      refresh();
+    }, 300);
+  });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { scrollers.forEach(fade); refresh(); }).observe(main);
+  }
+  window.addEventListener('load', function () { fitSite(); land(); scrollers.forEach(fade); refresh(); });
+  scrollers.forEach(fade);
+  refresh();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
