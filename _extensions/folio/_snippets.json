@@ -15,6 +15,24 @@
       "$0"
     ]
   },
+  "New folio document, page and PDF": {
+    "prefix": "document-pdf",
+    "description": "The same, and it makes a PDF that looks like the page as well.",
+    "body": [
+      "---",
+      "title: \"${1:Title}\"",
+      "subtitle: \"${2:One line on what it shows}\"",
+      "author: \"${3:Your name}\"",
+      "date: today",
+      "format:",
+      "  folio-html: default",
+      "  folio-typst: default",
+      "folio-mode: ${4|light,paper,dark,auto|}",
+      "---",
+      "",
+      "$0"
+    ]
+  },
   "Figure from code": {
     "prefix": "figure",
     "description": "A numbered figure. The first sentence of the caption becomes its title in the side panel.",

@@ -25,7 +25,37 @@ contributes:
       fig-height: 4.5
       filters:
         - folio.lua
+    typst:
+      toc: true
+      toc-title: Contents
+      toc-depth: 3
+      papersize: a4
+      date-format: long
+      citeproc: true
+      link-citations: true
+      df-print: kable
+      fig-cap-location: bottom
+      tbl-cap-location: top
+      highlight-style: github
+      # Not svg, which is what Quarto picks for Typst: R on a Mac cannot make
+      # those without extra software.
+      fig-format: png
+      fig-dpi: 300
+      fig-width: 7.5
+      # A little shorter than on the page, so that two fit on a sheet with text.
+      fig-height: 4
+      # The first is found next to this file. The other two are for Quarto 1.5 to
+      # 1.8, which look from the top of the project when a document is in a folder.
+      font-paths: [fonts, _extensions/folio/fonts, _extensions/isaacng5/folio/fonts]
+      template-partials:
+        - typst-template.typ
+        - typst-show.typ
+      filters:
+        - folio.lua
     pdf:
       df-print: kable
+      # Without this LaTeX can run a chart off the bottom of the page when a
+      # table comes right before it.
+      fig-pos: H
     docx:
       df-print: kable

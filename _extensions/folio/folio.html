@@ -213,6 +213,12 @@
     }
   }
 
+  // Quarto offers the other formats by the name of the tool that made them.
+  // To a reader the Typst one is simply the PDF.
+  document.querySelectorAll('.quarto-alternate-formats a').forEach(function (a) {
+    if (/\.pdf$/i.test(a.getAttribute('href')) && /typst/i.test(a.textContent)) a.lastChild.data = 'PDF';
+  });
+
   // ---- Tables ----
   // Columns are counted by position, so a heading that spans two columns
   // does not push the ones after it out of line.

@@ -178,6 +178,10 @@ main.content a[href^="#"]:hover { background-size: 100% 100%; }
 #TOC ul ul a { font-size: 13.5px; color: var(--folio-muted) !important; }
 #TOC a:hover { background: var(--folio-line-2); color: var(--folio-ink) !important; }
 #TOC a.active { background: var(--folio-bg-2); color: var(--folio-ink) !important; font-weight: 600; }
+.sidebar :is(.quarto-alternate-formats, .quarto-code-links, .quarto-other-links) h2 {
+  font-size: 12.5px; font-weight: 600; color: var(--folio-muted); margin: 22px 0 6px; padding: 0 0 0 12px; border: 0;
+}
+.quarto-alternate-formats .bi { margin-right: 7px; color: var(--folio-muted); }
 body.folio-toc-collapsed #TOC ul ul { display: none; }
 body.folio-toc-collapsed #TOC li:has(a.active) > ul { display: block; }
 .folio-rail {
@@ -303,6 +307,8 @@ main.content table.table > :not(caption) > * > * {
 main.content table.table thead th { font-weight: 700; color: var(--folio-accent); border-bottom: 1.5px solid var(--folio-accent); }
 main.content table.table tbody tr:hover > * { background: var(--folio-line-2); }
 main.content table.table caption { color: var(--folio-muted); text-align: left; }
+/* Quarto centres whatever is in a figure, and columns of text went with it. */
+main.content .quarto-float-tbl > div { text-align: left; }
 .quarto-float { margin: 8px 0 36px; }
 .quarto-layout-panel .quarto-float { margin-bottom: 8px; }
 .quarto-figure img, .cell-output-display img, .plotly.html-widget { border-radius: 12px; }

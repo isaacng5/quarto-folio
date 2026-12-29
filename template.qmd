@@ -6,7 +6,9 @@ date: today
 categories: [Air quality, Public health, R]
 abstract: |
   Ground level ozone irritates the lungs and is worst on certain kinds of day. Using 153 days of readings from New York between May and September 1973, this short analysis asks which weather conditions went with high ozone. Ozone climbed through the summer, peaked in July and August, and was highest on hot, still, sunny days. Together, temperature, wind and sunlight explained about two thirds of the day to day variation in log ozone. The data come from a single summer and a handful of monitoring sites, so the results describe that summer rather than predict any other.
-format: folio-html
+format:
+  folio-html: default
+  folio-typst: default   # the PDF
 execute:
   echo: false
   warning: false
