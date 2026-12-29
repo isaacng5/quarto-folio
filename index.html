@@ -53,11 +53,12 @@ div.csl-indent {
 <link href="template_files/libs/quarto-html/quarto-syntax-highlighting-7fd0fe4245b865325b8ce8dccb604d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="template_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="template_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="template_files/libs/bootstrap/bootstrap-8d9bbd3d5c043c46c6f01cacc2c0fdb1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="template_files/libs/bootstrap/bootstrap-865961bb1afa8375a2e62a13f67f9d78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="template_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="template_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="template_files/libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script>(function(){var m="light";try{var s=localStorage.getItem("folio-mode");if(s==="light"||s==="dark"||s==="paper")m=s;}catch(e){}if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.mode=m;})();</script>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@1,7..72,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 
 
 </head>
@@ -627,7 +628,11 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   var site = document.getElementById('quarto-header');
   function fitSite() { if (site) root.style.setProperty('--folio-site', site.offsetHeight + 'px'); }
   if (site) { site.parentNode.insertBefore(bar, site.nextSibling); body.classList.add('folio-in-site'); fitSite(); }
-  else body.insertBefore(bar, body.firstChild);
+  else {
+    // Newer versions of Quarto put a "skip to content" link first. Keep it first.
+    var skip = document.querySelector('body > a.visually-hidden-focusable');
+    body.insertBefore(bar, skip ? skip.nextSibling : body.firstChild);
+  }
   body.classList.add('folio-has-bar');
 
   function progress() {
@@ -676,7 +681,7 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
         if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: 'instant' });
       }
       if (performance.now() < until) requestAnimationFrame(step);
-      else { release(); spot = findSpot(); }
+      else { release(); refresh(); }
     })();
   }
 
@@ -1052,7 +1057,13 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('folio-no-anim'); }); });
 
   var queued = false, held = null, settle, lastW = root.clientWidth;
-  function refresh() { progress(); spy(); if (!holding && !held) spot = findSpot(); }
+  function refresh() {
+    progress(); spy();
+    // The width can change a moment before the resize event says so. Noting the
+    // reader's place in that gap would save the wrong one, so catch up first.
+    if (root.clientWidth !== lastW) reflow();
+    else if (!holding && !held) spot = findSpot();
+  }
   window.addEventListener('scroll', function () {
     if (queued) return;
     queued = true;
@@ -1064,10 +1075,7 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   });
   window.addEventListener('popstate', function () { release(); unpin(); });
 
-  window.addEventListener('resize', function () {
-    progress();
-    // Phones fire this when the address bar slides away. Only width moves the text.
-    if (root.clientWidth === lastW) return;
+  function reflow() {
     lastW = root.clientWidth;
     held = held || spot;
     fitSite();
@@ -1076,10 +1084,16 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     hold(held, 250);
     clearTimeout(settle);
     settle = setTimeout(function () {
+      if (root.clientWidth !== lastW) return reflow();
       body.classList.remove('folio-no-anim');
       held = null;
       refresh();
     }, 300);
+  }
+  window.addEventListener('resize', function () {
+    progress();
+    // Phones fire this when the address bar slides away. Only width moves the text.
+    if (root.clientWidth !== lastW) reflow();
   });
   if ('ResizeObserver' in window) {
     new ResizeObserver(function () { scrollers.forEach(fade); refresh(); }).observe(main);
