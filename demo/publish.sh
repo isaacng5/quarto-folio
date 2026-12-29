@@ -22,10 +22,13 @@ cat > head.html <<HTML
 HTML
 echo 'include-in-header: head.html' > demo.yml
 
-quarto render template.qmd --metadata-file demo.yml
+# The PDF first and on its own, since the tags above are only for the page.
+quarto render template.qmd --to folio-typst
+mv template.pdf folio.pdf
+quarto render template.qmd --to folio-html --metadata-file demo.yml
 # Only the page and this folder are published, so the card and the PDF go in it.
 cp screenshots/folio-card.jpg template_files/card.jpg
-mv template.pdf template_files/folio.pdf
+mv folio.pdf template_files/folio.pdf
 perl -pi -e 's|href="template\.pdf"|href="template_files/folio.pdf"|g' template.html
 grep -q 'href="template_files/folio.pdf"' template.html
 quarto publish gh-pages template.qmd --no-render --no-prompt --no-browser
