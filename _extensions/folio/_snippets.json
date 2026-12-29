@@ -1,0 +1,66 @@
+{
+  "New folio document": {
+    "prefix": "document",
+    "description": "The top of a folio page: title, author, date and the colours readers see first.",
+    "body": [
+      "---",
+      "title: \"${1:Title}\"",
+      "subtitle: \"${2:One line on what it shows}\"",
+      "author: \"${3:Your name}\"",
+      "date: today",
+      "format: folio-html",
+      "folio-mode: ${4|light,paper,dark,auto|}",
+      "---",
+      "",
+      "$0"
+    ]
+  },
+  "New folio document, page and PDF": {
+    "prefix": "document-pdf",
+    "description": "The same, and it makes a PDF that looks like the page as well.",
+    "body": [
+      "---",
+      "title: \"${1:Title}\"",
+      "subtitle: \"${2:One line on what it shows}\"",
+      "author: \"${3:Your name}\"",
+      "date: today",
+      "format:",
+      "  folio-html: default",
+      "  folio-typst: default",
+      "folio-mode: ${4|light,paper,dark,auto|}",
+      "---",
+      "",
+      "$0"
+    ]
+  },
+  "Figure from code": {
+    "prefix": "figure",
+    "description": "A numbered figure. The first sentence of the caption becomes its title in the side panel.",
+    "body": [
+      "```{${1|r,python,julia|}}",
+      "#| label: fig-${2:name}",
+      "#| fig-cap: \"${3:Short title}. ${4:What the reader should notice.}\"",
+      "$0",
+      "```"
+    ]
+  },
+  "Table from code": {
+    "prefix": "table",
+    "description": "A numbered table. The first sentence of the caption becomes its title in the side panel.",
+    "body": [
+      "```{${1|r,python,julia|}}",
+      "#| label: tbl-${2:name}",
+      "#| tbl-cap: \"${3:Short title}. ${4:What the reader should notice.}\"",
+      "$0",
+      "```"
+    ]
+  },
+  "Figure from an image": {
+    "prefix": "image",
+    "description": "A numbered figure from an image file. The first sentence of the caption becomes its title in the side panel.",
+    "body": [
+      "![${1:Short title}. ${2:What the reader should notice.}](${3:image.png}){#fig-${4:name}}",
+      "$0"
+    ]
+  }
+}

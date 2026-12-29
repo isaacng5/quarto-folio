@@ -53,14 +53,14 @@ div.csl-indent {
 <link href="template_files/libs/quarto-html/quarto-syntax-highlighting-7fd0fe4245b865325b8ce8dccb604d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="template_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="template_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="template_files/libs/bootstrap/bootstrap-865961bb1afa8375a2e62a13f67f9d78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="template_files/libs/bootstrap/bootstrap-5b082bd82d7f02528291fbff0320f9be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="template_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="template_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="template_files/libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
-<meta name="description" content="A Quarto template for reports and papers, with side panels for contents and figures, and light, dark and paper modes.">
+<meta name="description" content="A Quarto and R Markdown template for reports and papers, with side panels for contents and figures, and light, dark and paper modes.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="folio">
-<meta property="og:title" content="folio, a Quarto template for reports and papers">
+<meta property="og:title" content="folio, a template for reports and papers">
 <meta property="og:description" content="Contents on one side, every figure and table on the other, and light, dark and paper colours to read it in.">
 <meta property="og:url" content="https://isaacng5.github.io/quarto-folio/">
 <meta property="og:image" content="https://isaacng5.github.io/quarto-folio/template_files/card.jpg">
@@ -145,7 +145,7 @@ div.csl-indent {
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
-</nav>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="template_files/folio.pdf"><i class="bi bi-file-pdf"></i>Typst (folio)</a></li></ul></div></nav>
 </div>
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
 </div>
@@ -786,6 +786,12 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
       foldBtn.addEventListener('click', function () { setFold(!body.classList.contains('folio-toc-collapsed'), true); });
     }
   }
+
+  // Quarto offers the other formats by the name of the tool that made them.
+  // To a reader the Typst one is simply the PDF.
+  document.querySelectorAll('.quarto-alternate-formats a').forEach(function (a) {
+    if (/\.pdf$/i.test(a.getAttribute('href')) && /typst/i.test(a.textContent)) a.lastChild.data = 'PDF';
+  });
 
   // ---- Tables ----
   // Columns are counted by position, so a heading that spans two columns
