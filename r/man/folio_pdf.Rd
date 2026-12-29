@@ -3,8 +3,8 @@
 \title{A PDF that looks like the folio web page}
 \description{
 The same document as \code{\link{folio_html}} makes, laid out for paper: the same
-colours and type, the contents, figures and tables listed on the first page, and
-a bar at the top of each page that fills as you read. It needs no LaTeX.
+colours and type, with the contents, figures and tables listed on the first page.
+It needs no LaTeX.
 }
 \usage{
 folio_pdf(

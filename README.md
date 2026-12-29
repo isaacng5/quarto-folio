@@ -78,7 +78,6 @@ Knit makes the web page, and the arrow beside it makes the PDF. References like 
 This is a real PDF rather than a printed web page. It has page numbers, footnotes at the foot of the page, tables that carry their headings over, and text you can search and copy.
 
 - The first page lists the contents beside every figure and table. All of them are links.
-- The bar along the top of each page fills as you read.
 - It uses the same colours as the page, so `folio-mode: paper` gives you both on paper.
 - Figures and tables have the same numbers in both.
 - When you make both, the web page offers readers the PDF.

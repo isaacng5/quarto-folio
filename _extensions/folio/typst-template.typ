@@ -5,7 +5,6 @@
     bg: rgb("#FFFFFF"), bg-2: rgb("#F0F0EE"), panel: rgb("#F7F7F5"),
     ink: rgb("#0E0E0C"), ink-2: rgb("#2A2A26"), muted: rgb("#6B6B66"),
     line: rgb("#E2E2E2"), accent: rgb("#0E0E0C"), accent-2: rgb("#A3A39E"),
-    progress: rgb("#0E0E0C"),
     banner: rgb("#F2F2F0"), banner-ink: rgb("#0E0E0C"), banner-title: rgb("#0E0E0C"),
     code: rgb("#7D12BA"), tint: 10%,
   ),
@@ -13,7 +12,6 @@
     bg: rgb("#F3EFE7"), bg-2: rgb("#EBE6DB"), panel: rgb("#FAF7F0"),
     ink: rgb("#0E0E0C"), ink-2: rgb("#2A2A26"), muted: rgb("#6B675F"),
     line: rgb("#D8D4CD"), accent: rgb("#2A4A3A"), accent-2: rgb("#4A7A60"),
-    progress: gradient.linear(rgb("#2A4A3A"), rgb("#7FD89F"), rgb("#4A7A60"), space: rgb),
     banner: rgb("#2A4A3A"), banner-ink: rgb("#EEF3EC"), banner-title: rgb("#FAF7F0"),
     code: rgb("#7D12BA"), tint: 10%,
   ),
@@ -21,7 +19,6 @@
     bg: rgb("#121513"), bg-2: rgb("#1E2420"), panel: rgb("#181C1A"),
     ink: rgb("#ECE8DF"), ink-2: rgb("#D3CEC3"), muted: rgb("#9A958B"),
     line: rgb("#313330"), accent: rgb("#9CCBAE"), accent-2: rgb("#74A88A"),
-    progress: gradient.linear(rgb("#4A7A60"), rgb("#7FD89F"), rgb("#9CCBAE"), space: rgb),
     banner: rgb("#1A241E"), banner-ink: rgb("#D3CEC3"), banner-title: rgb("#9CCBAE"),
     code: rgb("#D2A8FF"), tint: 24%,
   ),
@@ -35,7 +32,7 @@
 
 // ---- Small tools ----
 // A margin as a plain length. Typst may keep it as a share of the page plus a length.
-#let folio-length(x) = if type(x) == length { x.to-absolute() } else if x == auto { 24mm } else { x.length.to-absolute() }
+#let folio-length(x) = if type(x) == length { x.to-absolute() } else if x == auto { 25mm } else { x.length.to-absolute() }
 #let folio-string(it) = {
   if type(it) == str { it } else if type(it) != content { "" }
   else if it.func() == smartquote { if it.at("double", default: true) { "\"" } else { "’" } }
@@ -165,7 +162,7 @@ $endif$
     let (n, spots) = (folio-nth.get().first(), query(<folio-spot>))
     let at = if n <= spots.len() { spots.at(n - 1).location().position() } else { (page: 0, y: 0pt) }
     let edge = if type(page.margin) == dictionary { page.margin } else { (:) }
-    let side(k) = folio-length(edge.at(k, default: 24mm))
+    let side(k) = folio-length(edge.at(k, default: 25mm))
     let wide = (page.width - side("left") - side("right")) / cols
     let tall = measure(block(width: wide, it)).height
     let foot = page.height - side("bottom")
@@ -267,26 +264,15 @@ $endif$
   let display = if font == none { folio-display } else { font }
   // Margins the author gives win, whichever way they are written.
   let given = if margin == none { (:) } else { margin }
-  let edge = (x: 24mm) + if "y" not in given { (top: 27mm, bottom: 21mm) } + given
+  let edge = (x: 25mm, y: 25mm) + given
   // en-GB is a language and a region.
   let (lang, ..rest) = lang.split("-")
   let region = if region == none { rest.find(r => r.len() == 2) } else { region }
 
   set document(title: folio-string(title), author: authors.map(a => folio-string(a.name)), keywords: keywords.map(folio-string))
-  set page(paper: paper, fill: c.bg, columns: 1, numbering: "1", header: [], footer: [], background: context {
-    // The bar across the top, which fills as you read.
-    let sides = if type(page.margin) == dictionary { (left: page.margin.left, right: page.margin.right) } else { (x: 24mm) }
-    let foot = if type(page.margin) == dictionary { calc.min(15.5mm, folio-length(page.margin.top) * .575) } else { 15.5mm }
-    let now = counter(page).get().first()
-    let all = counter(page).final().first()
-    place(top + left, dy: foot, line(length: 100%, stroke: .5pt + c.line))
-    place(top + left, dy: foot, rect(width: 100% * now / calc.max(all, 1), height: 1.7pt, fill: c.progress))
-    place(top + left, dy: calc.max(0pt, foot - 9.5mm), block(width: 100%, height: calc.min(9.5mm, foot), inset: sides, align(horizon, grid(
-      columns: (1fr, auto), column-gutter: 12pt,
-      if now > 1 { block(height: 1.1em, clip: true, text(size: 8.6pt, weight: 700, title)) },
-      text(size: 8pt, fill: c.muted, number-width: "tabular")[#now / #all],
-    ))))
-  })
+  // Nothing but the page number, small and at the foot.
+  set page(paper: paper, fill: c.bg, columns: 1, numbering: "1", header: [], footer: context align(center,
+    text(size: 8pt, fill: c.muted, number-width: "tabular", counter(page).display("1"))))
   set page(margin: edge) if margin != none
 
   set text(font: body-font, size: fontsize, fill: c.ink, lang: lang, region: region)
