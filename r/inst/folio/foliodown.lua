@@ -43,11 +43,12 @@ local function number(kind, id)
   return entry.no
 end
 
--- bookdown marks a caption with (#fig:label). Takes the mark off and returns it.
+-- bookdown marks a caption with (#fig:label), or (\#fig:label) where pandoc has
+-- not been over it. Takes the mark off and returns it.
 local function unmark(inlines)
   local first = inlines[1]
   if not first or first.t ~= "Str" then return nil end
-  local id, rest = first.text:match("^%(#([^%s%)]+)%)(.*)$")
+  local id, rest = first.text:match("^%(\\?#([^%s%)]+)%)(.*)$")
   if not id then return nil end
   if rest == "" then
     inlines:remove(1)
@@ -310,14 +311,14 @@ shape = {
         while #caption[1].content > 0 and caption[1].content[#caption[1].content].t == "Space" do caption[1].content:remove(#caption[1].content) end
       end
     end
-    local marked = id ~= "" or caption[1] and str(caption[1]):match("^%(#")
+    local marked = id ~= "" or caption[1] and str(caption[1]):match("^%(\\?#")
     if #caption == 0 or (not html and not marked) then return t, false end
     t.caption.long = {}
     return float("tab", id, caption, pandoc.Blocks({ t }), id ~= ""), false
   end,
   -- Captions inside tables other packages drew themselves.
   Str = function(s)
-    local kind, rest, tail = s.text:match("^%(#(%a+):([^%s%)]+)%)(.*)$")
+    local kind, rest, tail = s.text:match("^%(\\?#(%a+):([^%s%)]+)%)(.*)$")
     if not style[kind or ""] then return nil end
     local out = pandoc.Inlines({ pandoc.Span({}, pandoc.Attr(kind .. ":" .. rest)), pandoc.Str(names[kind] .. NBSP .. number(kind, kind .. ":" .. rest) .. ":") })
     if tail ~= "" then out:extend({ pandoc.Space(), pandoc.Str(tail) }) end
@@ -490,6 +491,15 @@ local function people(author)
   return out, places
 end
 
+-- A table that a package such as gt drew in HTML. The PDF gets it as an ordinary
+-- table, which folio then styles like the rest.
+local function read_html(r)
+  if r.format ~= "html" or not r.text:find("<table", 1, true) then return nil end
+  local found = pandoc.Blocks({})
+  pandoc.read(r.text, "html").blocks:walk({ Table = function(t) found:insert(t) end })
+  return #found > 0 and found or nil
+end
+
 function Pandoc(doc)
   local meta = doc.meta
   fold = meta["folio-code"] and str(meta["folio-code"]) or "none"
@@ -508,7 +518,8 @@ function Pandoc(doc)
   end
 
   local wanted = meta["folio-number"] and str(meta["folio-number"]) == "true"
-  local blocks = doc.blocks:walk(shape)
+  local blocks = html and doc.blocks or doc.blocks:walk({ RawBlock = read_html })
+  blocks = blocks:walk(shape)
   blocks = number_sections(blocks, wanted)
   blocks = blocks:walk(refs):walk(pictures)
   return pandoc.Pandoc(blocks, meta)

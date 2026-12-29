@@ -51,7 +51,8 @@ See `?foliodown::folio_html` and `?foliodown::folio_pdf` for the rest.
 
 ## Good to know
 
-- Interactive charts and tables work on the page. A PDF cannot hold them, and neither can it hold tables made of HTML, such as kableExtra's.
+- Interactive charts and tables work on the page, but a PDF cannot hold them.
+- Tables from gt work in both. So do kableExtra's, though the PDF needs `always_allow_html: true` at the top of the document.
 - To update, run the `install_github()` line again.
 
 ## Licence

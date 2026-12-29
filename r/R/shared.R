@@ -86,6 +86,10 @@ hook_figure <- function(x, options) {
 # tab.cap for a table that did not come from a data frame or kable().
 hook_table <- function(x, options) {
   x <- knitr::hooks_markdown()$chunk(x, options)
+  # Keeps a table drawn in HTML in one piece, so the PDF can read it.
+  if (!knitr::is_html_output() && !grepl("```{=html}", x, fixed = TRUE)) {
+    x <- gsub("(?ms)^\\s*(<table.*?</table>)", "\n\n```{=html}\n\\1\n```\n\n", x, perl = TRUE)
+  }
   caption <- table_caption(options)
   if (is.null(caption) || grepl("(\\#tab:", x, fixed = TRUE)) return(x)
   paste0(

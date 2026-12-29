@@ -155,6 +155,26 @@ test_that("odd titles, languages and margins do not trip either format", {
   expect_gt(file.size(rmarkdown::render(file, folio_pdf(mode = "dark", toc = FALSE), quiet = TRUE)), 10000)
 })
 
+test_that("tables drawn in HTML reach the PDF", {
+  skip_without_pandoc()
+  skip_without_typst()
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file <- file.path(dir, "t.Rmd")
+  writeLines(c(
+    "---", "title: x", "---", "", "Table \\@ref(tab:a) and Table \\@ref(tab:b).", "",
+    "```{r a, echo=FALSE, tab.cap=\"First. More.\"}",
+    "knitr::asis_output(\"\\n```{=html}\\n<div><table><thead><tr><th>h</th></tr></thead><tbody><tr><td>cell one</td></tr></tbody></table></div>\\n```\\n\")", "```", "",
+    "```{r b, echo=FALSE}",
+    "knitr::asis_output(\"<table>\\n<caption>(\\\\#tab:b)Second. More.</caption>\\n<tr><td>cell two</td></tr></table>\")", "```"
+  ), file)
+  rmarkdown::render(file, folio_pdf(keep_typ = TRUE), quiet = TRUE)
+  typ <- paste(readLines(file.path(dir, "t.typ"), encoding = "UTF-8"), collapse = "\n")
+  typ <- substr(typ, regexpr("#show: folio-page", typ, fixed = TRUE), nchar(typ))
+  for (x in c("cell one", "cell two", "First. More.", "Second. More.", "<tab:a>", "<tab:b>")) expect_match(typ, x, fixed = TRUE)
+  expect_no_match(typ, "#tab:", fixed = TRUE)
+})
+
 test_that("sizes for the PDF are ones Typst understands", {
   expect_equal(unit("0.8\\linewidth"), "80%")
   expect_equal(unit("\\textwidth"), "100%")

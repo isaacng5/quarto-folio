@@ -31,8 +31,9 @@ whether they get captions, and the graphics device that draws them.}
 }
 \details{
 The PDF is drawn by Typst, which comes with RStudio 2024.09 or newer and with
-Quarto 1.5 or newer. Interactive widgets and tables made of HTML cannot be
-printed.
+Quarto 1.5 or newer. Interactive widgets cannot be printed. Tables from gt can,
+and so can those from kableExtra if the document says
+\code{always_allow_html: true}.
 }
 \value{An R Markdown output format, for the \code{output} field of a document.}
 \seealso{\code{\link{folio_html}}}

@@ -107,7 +107,8 @@
   block(below: .95em, text(size: .9em, fill: folio.muted, caption))
   body
 })
-#let folio-tab(body) = block(above: 1.6em, below: 1em, width: 100%, stroke: (bottom: .6pt + folio.line), block(
+#let folio-stick = if folio-old { (:) } else { (sticky: true) } // stays with what follows
+#let folio-tab(body) = block(above: 1.6em, below: 1em, width: 100%, stroke: (bottom: .6pt + folio.line), ..folio-stick, block(
   inset: (x: 8pt, y: 5pt), stroke: (top: .6pt + folio.line, x: .6pt + folio.line), radius: (top: 3pt), text(size: .92em, weight: 600, body),
 ))
 #let folio-tick(done) = box(
@@ -151,8 +152,8 @@ $endif$
 #let folio-boxed(it) = type(it.kind) == str and it.kind.starts-with("quarto-callout-")
 // A figure moves to the nearest top or bottom of a page, so the text closes up
 // instead of leaving a hole. Not inside a callout, and never above the title:
-// the first one stays where it is if the first page has room for it, and any
-// others there go to the foot. One taller than a page has to break.
+// while the first page has room, the first one stays where it is and any others
+// go to the foot. One taller than a page has to break.
 #let folio-still = state("folio-still", 0)
 #let folio-nth = counter("folio-figure")
 #let folio-float(cols, it) = {
@@ -168,9 +169,10 @@ $endif$
     let wide = (page.width - side("left") - side("right")) / cols
     let tall = measure(block(width: wide, it)).height
     let foot = page.height - side("bottom")
+    let room = at.page == 1 and at.y + tall + 30pt < foot
     if tall > foot - side("top") { set block(breakable: true); it }
-    else if folio-still.get() > 0 or at.page == 1 and n == 1 and at.y + tall + 30pt < foot { it }
-    else { place(if at.page == 1 { bottom } else { auto }, float: true, it) }
+    else if folio-still.get() > 0 or room and n == 1 { it }
+    else { place(if room { bottom } else { auto }, float: true, it) }
   }
 }
 
@@ -191,7 +193,7 @@ $endif$
   )
   // A short one stays in one piece. A long one may run on to the next page.
   let short = measure(block(width: room.width, box-of(true, (:)))).height < 260pt
-  box-of(not short, if short or folio-old { (:) } else { (sticky: true) })
+  box-of(not short, if short { (:) } else { folio-stick })
 })
 // The parts travel along with the callout, so that one with a number can be
 // drawn again with the number in its title.

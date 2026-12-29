@@ -35,11 +35,14 @@ local function quoted(text)
 end
 
 -- A PDF cannot follow the reader's system setting, so auto means light.
+local line, dark = "#E2E2E2", false
 local function paper(meta)
   local m = mode_of(meta)
   if m == "auto" then m = "light" end
+  dark = m == "dark"
+  line = ({ light = "#E2E2E2", paper = "#D8D4CD", dark = "#313330" })[m]
   meta["folio-mode"] = m
-  meta["folio-dark"] = m == "dark"
+  meta["folio-dark"] = dark
   return meta
 end
 
@@ -77,9 +80,37 @@ local function captioned(caption, blocks)
   return pandoc.Div(out)
 end
 
+-- gt gives every table its own font, dark text and a white background. As on the
+-- page, those give way to folio's, and any colours the author chose stay.
+local function ungt(el)
+  local style = el.attributes.style
+  if style then
+    el.attributes.style = style:gsub("font%-family:[^;]*;?", ""):gsub("font%-size:%s*16px;?", "")
+      :gsub("([%w%-]*)color:%s*#333333;?", function(p) if p ~= "" then return nil end return "" end)
+      :gsub("background%-color:%s*#FFFFFF;?", ""):gsub("#D3D3D3", line)
+    -- A pale cell on a dark page needs dark text.
+    local r, g, b = style:match("background%-color:%s*#(%x%x)(%x%x)(%x%x)")
+    if dark and r and r .. g .. b ~= "FFFFFF" and .3 * tonumber(r, 16) + .59 * tonumber(g, 16) + .11 * tonumber(b, 16) > 140
+      and not el.attributes.style:match("^%s*color:") and not el.attributes.style:match("[^%-]color:") then
+      el.attributes.style = el.attributes.style .. "; color: #0E0E0C;"
+    end
+  end
+  -- Newer versions of Quarto do not always pass on which way a cell leans.
+  for class, side in pairs({ gt_left = "AlignLeft", gt_right = "AlignRight", gt_center = "AlignCenter" }) do
+    if el.alignment and el.classes:includes(class) then el.alignment = side end
+  end
+end
+
 local ROOM, PAD = 50, 1.9 -- the width of the page and the space around a cell, in ems of table text
 local function tidy(t)
   local rows, simple = {}, true
+  if t.classes:includes("gt_table") then
+    local function each(r) ungt(r) for _, cell in ipairs(r.cells) do ungt(cell) end end
+    ungt(t)
+    for _, r in ipairs(t.head.rows) do each(r) end
+    for _, b in ipairs(t.bodies) do for _, r in ipairs(b.head) do each(r) end for _, r in ipairs(b.body) do each(r) end end
+    for _, r in ipairs(t.foot.rows) do each(r) end
+  end
   local function add(row, is_body)
     local col, out = 1, { body = is_body, cells = {} }
     for _, cell in ipairs(row.cells) do

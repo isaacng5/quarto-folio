@@ -84,7 +84,7 @@ This is a real PDF rather than a printed web page. It has page numbers, footnote
 - When you make both, the web page offers readers the PDF.
 - There is no LaTeX to install.
 
-Interactive charts, and tables made of HTML such as kableExtra's, cannot go in a PDF.
+Interactive charts cannot go in a PDF. Tables from gt can, and so can kableExtra's if you add `always_allow_html: true` at the top of the document.
 
 For a journal with its own style, `folio-pdf` and `folio-docx` are plain Quarto output that you can set up as you like.
 
