@@ -1,0 +1,11 @@
+# Lets Quarto Wizard (VS Code and Positron) suggest and check folio's setting.
+# It sits under options, not formats: Quarto Wizard marks everything beside a
+# listed format setting as unknown, so toc-depth and the rest would be flagged.
+$schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.json
+options:
+  folio-mode:
+    type: string
+    enum: [light, paper, dark, auto]
+    enumCaseInsensitive: true
+    default: light
+    description: "The colours a reader sees first. auto follows the reader's own system setting. Readers can still switch, and their choice wins."

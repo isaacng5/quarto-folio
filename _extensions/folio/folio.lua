@@ -1,10 +1,18 @@
 local allowed = { light = true, dark = true, paper = true, auto = true }
 
+-- folio-mode sits at the top of a document or under folio-html. It can also sit
+-- under extensions: folio:, which is where Quarto Wizard suggests it.
+local function wanted(meta)
+  if meta["folio-mode"] then return meta["folio-mode"] end
+  local own = type(meta.extensions) == "table" and meta.extensions.folio
+  return type(own) == "table" and own["folio-mode"] or nil
+end
+
 function Meta(meta)
   if not quarto.doc.is_format("html") then return nil end
   local mode = "light"
-  if meta["folio-mode"] then
-    local m = pandoc.utils.stringify(meta["folio-mode"]):lower()
+  if wanted(meta) then
+    local m = pandoc.utils.stringify(wanted(meta)):lower()
     if allowed[m] then
       mode = m
     else
