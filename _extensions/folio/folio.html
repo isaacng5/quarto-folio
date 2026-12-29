@@ -65,7 +65,11 @@
   var site = document.getElementById('quarto-header');
   function fitSite() { if (site) root.style.setProperty('--folio-site', site.offsetHeight + 'px'); }
   if (site) { site.parentNode.insertBefore(bar, site.nextSibling); body.classList.add('folio-in-site'); fitSite(); }
-  else body.insertBefore(bar, body.firstChild);
+  else {
+    // Newer versions of Quarto put a "skip to content" link first. Keep it first.
+    var skip = document.querySelector('body > a.visually-hidden-focusable');
+    body.insertBefore(bar, skip ? skip.nextSibling : body.firstChild);
+  }
   body.classList.add('folio-has-bar');
 
   function progress() {
@@ -114,7 +118,7 @@
         if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: 'instant' });
       }
       if (performance.now() < until) requestAnimationFrame(step);
-      else { release(); spot = findSpot(); }
+      else { release(); refresh(); }
     })();
   }
 
@@ -490,7 +494,13 @@
   requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('folio-no-anim'); }); });
 
   var queued = false, held = null, settle, lastW = root.clientWidth;
-  function refresh() { progress(); spy(); if (!holding && !held) spot = findSpot(); }
+  function refresh() {
+    progress(); spy();
+    // The width can change a moment before the resize event says so. Noting the
+    // reader's place in that gap would save the wrong one, so catch up first.
+    if (root.clientWidth !== lastW) reflow();
+    else if (!holding && !held) spot = findSpot();
+  }
   window.addEventListener('scroll', function () {
     if (queued) return;
     queued = true;
@@ -502,10 +512,7 @@
   });
   window.addEventListener('popstate', function () { release(); unpin(); });
 
-  window.addEventListener('resize', function () {
-    progress();
-    // Phones fire this when the address bar slides away. Only width moves the text.
-    if (root.clientWidth === lastW) return;
+  function reflow() {
     lastW = root.clientWidth;
     held = held || spot;
     fitSite();
@@ -514,10 +521,16 @@
     hold(held, 250);
     clearTimeout(settle);
     settle = setTimeout(function () {
+      if (root.clientWidth !== lastW) return reflow();
       body.classList.remove('folio-no-anim');
       held = null;
       refresh();
     }, 300);
+  }
+  window.addEventListener('resize', function () {
+    progress();
+    // Phones fire this when the address bar slides away. Only width moves the text.
+    if (root.clientWidth !== lastW) reflow();
   });
   if ('ResizeObserver' in window) {
     new ResizeObserver(function () { scrollers.forEach(fade); refresh(); }).observe(main);
