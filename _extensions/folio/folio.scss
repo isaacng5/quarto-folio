@@ -137,6 +137,11 @@ html { scroll-padding-top: calc(var(--folio-top) + 16px); }
   color: var(--folio-muted); text-transform: none !important; letter-spacing: 0 !important; opacity: 1 !important;
 }
 .quarto-title-meta-contents p, .quarto-title-meta-contents { color: var(--folio-muted); }
+.is-even .folio-span { white-space: nowrap; }
+.folio-crowd sup { font-family: var(--bs-body-font-family); font-style: normal; font-size: .64em; line-height: 0; top: -.5em; margin-left: .08em; }
+.folio-crowd p.affiliation { margin-bottom: 5px; }
+.folio-crowd.has-marks p.affiliation { position: relative; padding-left: .8em; }
+.folio-crowd p.affiliation > sup { position: absolute; left: 0; top: .95em; margin: 0; }
 #title-block-header.quarto-title-block.default :is(.quarto-title-meta, .quarto-title-meta-author) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 main.content, #TOC, .folio-rail, #title-block-header { overflow-wrap: anywhere; }
 main.content table { overflow-wrap: break-word; }

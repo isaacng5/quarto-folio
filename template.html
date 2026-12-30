@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Isaac Ng">
-<meta name="dcterms.date" content="2026-12-30">
+<meta name="dcterms.date" content="2026-12-31">
 
 <title>Ozone, heat and wind in New York, summer 1973</title>
 <style>
@@ -53,7 +53,7 @@ div.csl-indent {
 <link href="template_files/libs/quarto-html/quarto-syntax-highlighting-fdb56d8742e7a731a4e29a1118bb234c.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="template_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="template_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="template_files/libs/bootstrap/bootstrap-9ecb13139695f82bff1045642b0b2b64.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="template_files/libs/bootstrap/bootstrap-78dc8cf2b7361e657c80fea5dd447212.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="template_files/libs/quarto-contrib/folio-literata-3.103/literata.css" rel="stylesheet">
 <script src="template_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="template_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
@@ -102,7 +102,7 @@ div.csl-indent {
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 30, 2026</p>
+        <p class="date">December 31, 2026</p>
       </div>
     </div>
     
@@ -808,6 +808,13 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     }
   });
 
+  var SPAN = /^[\d\s.,;:%()[\]<>=~+*\/\u2264\u2265\u00b1\u2013\u2212\u00d7-]+$/;
+  main.querySelectorAll('table td, table th').forEach(function (c) {
+    var words = c.textContent.trim(), head = c.tagName === 'TH';
+    if (words.length > (head ? 8 : 24) || !/\s/.test(words)) return;
+    if (head || /\d/.test(words) && SPAN.test(words.replace(/\bto\b/g, ''))) c.classList.add('folio-span');
+  });
+
   var scrollers = [];
   main.querySelectorAll('table').forEach(function (t) {
     if (t.parentElement.closest('table')) return;
@@ -853,8 +860,12 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   function snug(box) {
     if (box.folioWidth === box.clientWidth || off(box) || !box.querySelector('table')) return;
     box.folioWidth = box.clientWidth;
-    box.classList.remove('is-snug');
-    if (box.scrollWidth - box.clientWidth <= 2) return;
+    box.classList.remove('is-snug', 'is-even');
+    if (box.scrollWidth - box.clientWidth <= 2) {
+      box.classList.add('is-even');
+      if (box.scrollWidth - box.clientWidth > 2) box.classList.remove('is-even');
+      return;
+    }
     box.classList.add('is-snug');
     if (box.scrollWidth - box.clientWidth > 2) box.classList.remove('is-snug');
   }
@@ -1071,6 +1082,7 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
       cap.appendChild(words);
       captions.push({ cap: cap, words: words });
     });
+    gather();
     var people = document.querySelectorAll('#title-block-header .quarto-title-meta-author p.author');
     var grid = people.length && people[0].closest('.quarto-title-meta-author');
     if (!grid) {
@@ -1081,6 +1093,56 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
       cut: function () { return depth(people[6], grid); },
       more: 'and ' + (people.length - 6) + ' more', less: 'Show fewer', cls: 'is-flat', peek: 0
     });
+  }
+  function gather() {
+    var grid = document.querySelector('#title-block-header .quarto-title-meta-author');
+    var lone = !grid && document.querySelector('#title-block-header .quarto-title-meta .quarto-title-meta-contents');
+    var all = lone && !lone.querySelector('.date') ? [].slice.call(lone.querySelectorAll('p')) : [];
+    if (all.length > 6) {
+      all.slice(1).forEach(function (p) {
+        while (all[0].lastChild && all[0].lastChild.nodeType === 3 && !all[0].lastChild.data.trim()) all[0].lastChild.remove();
+        if (all[0].lastChild && all[0].lastChild.nodeType === 3) all[0].lastChild.data = all[0].lastChild.data.replace(/\s+$/, '');
+        all[0].appendChild(document.createTextNode(', '));
+        while (p.firstChild) all[0].appendChild(p.firstChild);
+        p.remove();
+      });
+      if (lone.parentElement.parentElement.children.length === 1) lone.parentElement.style.gridColumn = '1 / -1';
+      return;
+    }
+    var parts = grid ? [].filter.call(grid.children, function (k) { return k.matches('.quarto-title-meta-contents'); }) : [];
+    var rows = [], where = [], total = 0;
+    for (var i = 0; i + 1 < parts.length; i += 2) {
+      var who = parts[i].querySelector('p.author');
+      if (!who) return;
+      rows.push({ who: who, at: [].map.call(parts[i + 1].querySelectorAll('p.affiliation'), function (p) {
+        var key = p.textContent.replace(/\s+/g, ' ').trim(), n = where.map(function (w) { return w.key; }).indexOf(key);
+        total++;
+        return n < 0 ? where.push({ key: key, p: p }) : n + 1;
+      }) });
+    }
+    if (rows.length < 4 || where.length >= total) return;
+    var names = document.createElement('p'), marks = where.length > 1;
+    names.className = 'author';
+    function mark(text) {
+      var s = document.createElement('sup');
+      s.textContent = text;
+      return s;
+    }
+    rows.forEach(function (r, n) {
+      if (n) names.appendChild(document.createTextNode(', '));
+      while (r.who.lastChild && r.who.lastChild.nodeType === 3 && !r.who.lastChild.data.trim()) r.who.lastChild.remove();
+      if (r.who.lastChild && r.who.lastChild.nodeType === 3) r.who.lastChild.data = r.who.lastChild.data.replace(/\s+$/, '');
+      while (r.who.firstChild) names.appendChild(r.who.firstChild);
+      if (marks && r.at.length) names.appendChild(mark(r.at.join(',')));
+    });
+    parts[0].replaceChildren(names);
+    parts[1].replaceChildren.apply(parts[1], where.map(function (w, n) {
+      if (marks) w.p.insertBefore(mark(n + 1), w.p.firstChild);
+      return w.p;
+    }));
+    parts.slice(2).forEach(function (p) { p.remove(); });
+    grid.classList.add('folio-crowd');
+    grid.classList.toggle('has-marks', marks);
   }
   function clamp() {
     captions.forEach(function (c) {

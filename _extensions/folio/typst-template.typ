@@ -118,19 +118,27 @@
   if found == () { left } else { found.first().folio-side }
 }
 #let folio-th(body) = text(weight: 700, fill: folio.accent, body)
-#let folio-table(rows, need, most, body) = {
+#let folio-kept(rows, body) = if rows > 24 { body } else {
+  layout(room => {
+    let tall = measure(block(width: room.width, body)).height
+    block(width: 100%, breakable: tall > folio-area().height * .75, body)
+  })
+}
+#let folio-table(rows, need, most, split, body) = {
   [#metadata((folio-rows: rows))]
-  if need < 25 { body } else {
+  set table.cell(breakable: false) if not split
+  if need < 25 { folio-kept(rows, body) } else {
     layout(room => {
       let em = measure(h(.88em)).width
       show table: set text(size: calc.max(.4, calc.min(1, .97 * room.width / (need * em))) * 1em)
       show table: it => folio-loose(most * 1em, it)
-      body
+      folio-kept(rows, body)
     })
   }
 }
-#let folio-bare(caption, body) = block(above: 1.7em, below: 2em, breakable: folio-rows(body) > 24, {
-  block(below: .95em, text(size: .9em, fill: folio.muted, caption))
+#let folio-bare(caption, body) = folio-kept(folio-rows(body), {
+  [#metadata(caption)<folio-bare>]
+  block(below: .95em, ..if folio-old { (:) } else { (sticky: true) }, text(size: .9em, fill: folio.muted, caption))
   body
 })
 #let folio-stick = if folio-old { (:) } else { (sticky: true) }
@@ -233,7 +241,7 @@ $endif$
 }
 
 #let folio-contents(depth) = {
-  for it in query(heading.where(outlined: true)).filter(it => it.level <= depth) {
+  query(heading.where(outlined: true)).filter(it => it.level <= depth).map(it => {
     let top = it.level == 1
     let at = it.location()
     let no = if it.numbering != none { [#numbering(it.numbering, ..counter(heading).at(at))#h(.5em)] }
@@ -244,16 +252,24 @@ $endif$
         text(fill: folio.muted, number-width: "tabular", str(counter(page).at(at).first())),
       )),
     ))
-  }
+  })
+}
+#let folio-listed(name, gap, items) = {
+  let first = calc.min(3, items.len())
+  block(breakable: false, below: gap, { block(below: 1em, name); items.slice(0, first).join() })
+  items.slice(first).join()
 }
 #let folio-floats() = {
   let (fig, tbl) = ((), ())
   for f in query(figure.where(outlined: true)) {
     if f.caption == none { continue }
-    if f.kind in ("quarto-float-fig", image) { fig.push(f) }
-    if f.kind in ("quarto-float-tbl", table) { tbl.push(f) }
+    let no = if f.numbering != none { numbering(f.numbering, ..f.counter.at(f.location())) }
+    let item = (at: f.location(), word: f.supplement, no: no, words: folio-string(f.caption.body), picture: folio-find(f.body, image).at(0, default: none))
+    if f.kind in ("quarto-float-fig", image) { fig.push(item) }
+    if f.kind in ("quarto-float-tbl", table) { tbl.push(item) }
   }
-  (fig: fig, tbl: tbl)
+  for t in query(<folio-bare>) { tbl.push((at: t.location(), word: [Table], no: none, words: folio-string(t.value), picture: none)) }
+  (fig: fig, tbl: tbl.sorted(key: t => t.at.page() * 100000 + t.at.position().y.pt()))
 }
 #let folio-thumb(picture) = {
   let file = picture.at("source", default: picture.at("path", default: none))
@@ -263,16 +279,16 @@ $endif$
   )
 }
 #let folio-rail(floats) = {
-  for f in floats {
-    let pictures = folio-find(f.body, image)
+  floats.map(f => {
+    let own = if f.no == none { f.words.trim().match(regex("^((?:Figure|Table|Fig\\.?)\\s*[\\w.]*\\d\\w*)\\s*[:.]\\s*")) }
     let words = {
-      block(below: .5em, text(font: folio-mono, size: .76em, fill: folio.accent)[#f.supplement#if f.numbering != none [~#numbering(f.numbering, ..f.counter.at(f.location()))]])
-      block(above: 0pt, text(size: .94em, weight: 600, fill: folio.ink, folio-first(folio-string(f.caption.body))))
+      block(below: .5em, text(font: folio-mono, size: .76em, fill: folio.accent, if own != none { own.captures.first() } else [#f.word#if f.no != none [~#f.no]]))
+      block(above: 0pt, text(size: .94em, weight: 600, fill: folio.ink, folio-first(if own != none { f.words.trim().slice(own.end) } else { f.words })))
     }
-    link(f.location(), block(above: 1.05em, below: 1.05em, breakable: false, if pictures == () { words } else {
-      grid(columns: (30pt, 1fr), column-gutter: 7pt, align: horizon, folio-thumb(pictures.first()), words)
+    link(f.at, block(above: 1.05em, below: 1.05em, breakable: false, if f.picture == none { words } else {
+      grid(columns: (30pt, 1fr), column-gutter: 7pt, align: horizon, folio-thumb(f.picture), words)
     }))
-  }
+  })
 }
 
 #let folio-page(
@@ -357,7 +373,22 @@ $endif$
   let when = labels.at("date", default: [Published])
   let then = if modified != none { label(labels.at("modified", default: [Modified])) }
   let later = if modified != none { value(modified) }
-  if letter != none { } else if authors.any(a => a.places != ()) {
+  let where = ()
+  for p in authors.map(a => a.places).flatten() { if not where.any(q => folio-string(q) == folio-string(p)) { where.push(p) } }
+  let crowd = if where == () { authors.len() > 6 } else { authors.len() > 3 and where.len() < authors.map(a => a.places.len()).sum() }
+  let raised(it) = text(font: body-font, size: .64em, baseline: -.42em, style: "normal", it)
+  let names = authors.map(a => {
+    a.name
+    if where.len() > 1 { h(.08em); raised(a.places.map(p => str(where.position(q => folio-string(q) == folio-string(p)) + 1)).join(",")) }
+  }).join([, ])
+  if letter != none { } else if crowd and where != () {
+    let spots = where.enumerate().map(((i, p)) => if where.len() < 2 { value(p) } else { set par(hanging-indent: .8em); value({ box(width: .82em, raised(str(i + 1))); p }) })
+    pair(label(who), label(labels.at("places", default: [Affiliations])), value(names), stack(spacing: 7pt, ..spots))
+    if date != none { pair(label(when), then, value(date), later) }
+  } else if crowd {
+    if date != none { pair(label(who), label(when), value(names), value(date)) } else { block(below: 13pt, { block(below: 6pt, label(who)); block(above: 0pt, value(names)) }) }
+    if modified != none { pair(then, [], later) }
+  } else if authors.any(a => a.places != ()) {
     pair(label(who), label(labels.at("places", default: [Affiliations])), ..authors.map(a => (value(a.name), value(a.places.join[, ]))).flatten())
     if date != none { pair(label(when), then, value(date), later) }
   } else if authors != () {
@@ -380,8 +411,8 @@ $endif$
       show footnote: none
       block(above: 18pt, below: 24pt, grid(
         columns: if rail { (1fr, 1fr) } else { (1fr,) }, column-gutter: 26pt,
-        folio-loose(() => folio-area().width * if rail { .32 } else { .8 }, { block(below: 1em, label(toc-title)); folio-contents(toc-depth) }),
-        ..if rail { (folio-loose(() => folio-area().width * .34, { block(below: 1em, label(name)); folio-rail(found.fig); folio-rail(found.tbl) }),) },
+        folio-loose(() => folio-area().width * if rail { .32 } else { .8 }, folio-listed(label(toc-title), .8em, folio-contents(toc-depth))),
+        ..if rail { (folio-loose(() => folio-area().width * .34, folio-listed(label(name), 1.05em, folio-rail(found.fig) + folio-rail(found.tbl))),) },
       ))
     }
   }
@@ -439,8 +470,14 @@ $endif$
     let long = folio-rows(it.body) > 24 or it.kind == "quarto-float-lst"
     if folio-boxed(it) { it }
     else if it.kind in ("quarto-float-fig", image) and it.outlined and it.placement == none { folio-float(cols, it) }
-    else if long and not folio-old { show figure.caption: set block(sticky: true); set block(breakable: true); it }
-    else { set block(breakable: long); it }
+    else {
+      context {
+        let area = folio-area(cols: cols)
+        let long = long or measure(block(width: area.width, it.body)).height > area.height * .75
+        if long and not folio-old { show figure.caption: set block(sticky: true); set block(breakable: true); it }
+        else { set block(breakable: long); it }
+      }
+    }
   }
   set table(
     inset: (x: .8em, y: .68em),

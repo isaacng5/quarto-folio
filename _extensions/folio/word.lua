@@ -334,6 +334,10 @@ local function goes_to(name, words)
   return out
 end
 
+local function without_sources(content)
+  local words = str(pandoc.Inlines(content):walk({ Cite = function(c) if c.citations[1] and tostring(c.citations[1].mode) ~= "AuthorInText" then return {} end end }))
+  return (squash(words):gsub(" ([.,;:])", "%1"))
+end
 local function caption(style, content, kind)
   content = pandoc.Inlines(content)
   local text, used, entry = "", false, nil
@@ -346,16 +350,22 @@ local function caption(style, content, kind)
       used = true
       local rest = pandoc.Inlines({})
       for k = i + 1, #content do rest:insert(content[k]) end
-      if kind then entry = { label = word .. NBSP .. no, title = first_sentence(squash(str(rest))) } end
+      if kind then entry = { label = word .. NBSP .. no, title = first_sentence(without_sources(rest)) } end
       content = pandoc.Inlines({ run(word .. NBSP), word:match("^[%a\128-\255]+$") and field("SEQ " .. word .. " \\* ARABIC", no, true) or run(no), run(tail) })
       content:extend(rest)
       break
     end
   end
   if kind and not used then
-    local word, after = labelled(squash(str(content)))
+    local whole = without_sources(content)
+    local word, after = labelled(whole)
     local no, title = (after or ""):match("^([0-9A-Za-z.]*[0-9A-Za-z])[:.]? (.*)$")
-    if no then entry = { label = word .. NBSP .. no, title = first_sentence(title) } end
+    if not no then
+      word, no, title = whole:match("^(%a+%.?) ([0-9A-Za-z.]*[0-9][0-9A-Za-z]*) ?[:.] (.*)$")
+      if not ({ ["Figure"] = true, ["Table"] = true, ["Fig"] = true, ["Fig."] = true })[word or ""] then no = nil end
+    end
+    if no then entry = { label = word .. NBSP .. no, title = first_sentence(title), own = true }
+    elseif whole ~= "" then entry = { label = kind == "tbl" and "Table" or "Figure", title = first_sentence(whole), own = true } end
   end
   if entry then
     entry.mark = new_mark()
@@ -625,13 +635,20 @@ local function set_out(p, step, points)
   end
   local held = small
   small = size < 9
+  local count, at = 0, 0
+  for _, b in ipairs(t.bodies) do count = count + #b.head + #b.body end
+  count = count + #t.foot.rows
   local function dress(rows, style)
     for _, r in ipairs(rows) do
+      local kept = ""
+      if style == "Table Text" or r ~= t.head.rows[1] and #t.head.rows == 0 then at = at + 1 end
+      if style == "Table Text" and count <= 24 and at < count then kept = " Kept" end
       for _, cell in ipairs(r.cells) do
         local body = pandoc.Blocks({})
         for _, b in ipairs(cell.contents) do body:insert(b.t == "Plain" and pandoc.Para(b.content) or b) end
         if #body == 0 then body:insert(pandoc.Para({ inline("") })) end
-        cell.contents = pandoc.Blocks({ styled(style .. SIZES[step][1], within(body, room / p.n, size, (style .. SIZES[step][1]):gsub(" ", ""))) })
+        local name = style .. SIZES[step][1] .. kept
+        cell.contents = pandoc.Blocks({ styled(name, within(body, room / p.n, size, (name:gsub(" ", "")))) })
       end
     end
   end
@@ -1091,37 +1108,38 @@ local function contents(blocks, meta)
   if title:lower() == "table of contents" then title = "Contents" end
 
   local function entries(code, list, make)
-    local open, close = field(code)
+    local open, close = field(code or "")
     local out = pandoc.Blocks({})
     for i, x in ipairs(list) do
       local style, words = make(x)
-      if i == 1 then words:insert(1, inline(open)) end
-      if i == #list then words:insert(inline(close)) end
+      if code and i == 1 then words:insert(1, inline(open)) end
+      if code and i == #list then words:insert(inline(close)) end
       out:insert(styled(style, { pandoc.Para(words) }))
     end
     return out
   end
-  local left = pandoc.Blocks({ styled("TOC Heading", { pandoc.Para({ run(title) }) }) })
+  local above, left = pandoc.Blocks({ styled("TOC Heading", { pandoc.Para({ run(title) }) }) }), pandoc.Blocks({})
   left:extend(entries('TOC \\o "1-' .. depth .. '" \\h \\z \\u', heads, function(h)
     local name = h.attributes["folio-mark"]
     listed[name] = true
     return "toc " .. math.min(3, h.level), goes_to(name, { marked("Contents Link", { pandoc.Str(str(h.content)) }) })
   end))
-  local right = pandoc.Blocks({})
+  local beside, right = pandoc.Blocks({}), pandoc.Blocks({})
   if #floats.fig + #floats.tbl > 0 then
     local name = #floats.tbl == 0 and "Figures" or #floats.fig == 0 and "Tables" or "Figures and tables"
-    right:insert(styled("TOC Heading", { pandoc.Para({ run(name) }) }))
+    beside:insert(styled("TOC Heading", { pandoc.Para({ run(name) }) }))
     for _, group in ipairs({ floats.fig, floats.tbl }) do
       if #group > 0 then
-        local word = labelled(group[1].label) or "Figure"
-        right:extend(entries("TOC \\n \\h \\z \\c \"" .. word .. '"', group, function(x)
+        local word, own = labelled(group[1].label) or "Figure", false
+        for _, x in ipairs(group) do own = own or x.own end
+        right:extend(entries(not own and "TOC \\n \\h \\z \\c \"" .. word .. '"', group, function(x)
           return "table of figures", goes_to(x.mark, { marked("Contents Label", { pandoc.Str(x.label) }), pandoc.LineBreak(), marked("Contents Link", { pandoc.Str(x.title) }) })
         end))
       end
     end
   end
   local out = pandoc.Blocks({ raw('<w:sdt><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr><w:sdtContent>') })
-  out:extend(grid("Columns", { 4360, 350, 4360 }, { { left, {}, right } }))
+  out:extend(grid("Columns", { 4360, 350, 4360 }, { { above, {}, beside }, { left, {}, right } }))
   out:insert(raw("</w:sdtContent></w:sdt>"))
   return out
 end
@@ -1136,8 +1154,19 @@ local function people(meta, lang)
       if p.name then at:insert(str(p.name)) end
     end
     places = places or #at > 0
-    by:insert({ name = inlines_of(name), places = table.concat(at, ", ") })
+    by:insert({ name = inlines_of(name), places = table.concat(at, ", "), at = at })
   end
+  local spots, seen, total = List({}), {}, 0
+  for _, a in ipairs(by) do
+    for _, p in ipairs(a.at) do
+      total = total + 1
+      if not seen[p] then
+        spots:insert(p)
+        seen[p] = #spots
+      end
+    end
+  end
+  local crowd = places and #by > 3 and #spots < total or not places and #by > 6
   local date = meta.date and dated(str(meta.date), lang) or ""
   local changed = meta["date-modified"] and dated(str(meta["date-modified"]), lang) or ""
   local out = pandoc.Blocks({})
@@ -1156,7 +1185,37 @@ local function people(meta, lang)
     line("Author Label", when, changed ~= "" and { run(label("modified", "Modified")) })
     line("Date", { run(date) }, changed ~= "" and { run(changed) })
   end
-  if #by > 0 then
+  if crowd then
+    local function raised(text)
+      return inline('<w:r><w:rPr><w:rFonts w:ascii="Inter" w:hAnsi="Inter" w:cs="Inter"/><w:i w:val="0"/><w:iCs w:val="0"/><w:vertAlign w:val="superscript"/></w:rPr><w:t xml:space="preserve">' .. text .. "</w:t></w:r>")
+    end
+    local names = pandoc.Inlines({})
+    for i, a in ipairs(by) do
+      if i > 1 then names:insert(run(", ")) end
+      names:extend(a.name)
+      if #spots > 1 and #a.at > 0 then names:insert(raised(table.concat(a.at:map(function(p) return tostring(seen[p]) end), ","))) end
+    end
+    local flat = '<w:tabs><w:tab w:val="clear" w:pos="4535"/></w:tabs><w:ind w:left="0" w:firstLine="0"/>'
+    local who = label("authors", "Authors")
+    if places then
+      local left = pandoc.Blocks({ styled("Author Label", { pandoc.Para({ run(who) }) }) })
+      left:extend(own_paragraph("Author", flat, names))
+      local right = pandoc.Blocks({ styled("Author Label", { pandoc.Para({ run(label("affiliations", "Affiliations")) }) }) })
+      for i, p in ipairs(spots) do
+        local words, ppr = pandoc.Inlines({ run(p) }), flat
+        if #spots > 1 then
+          words = pandoc.Inlines({ raised(tostring(i)), TAB, run(p) })
+          ppr = '<w:tabs><w:tab w:val="clear" w:pos="4535"/><w:tab w:val="left" w:pos="160"/></w:tabs><w:ind w:left="160" w:hanging="160"/>'
+        end
+        right:extend(own_paragraph("Author", ppr, words))
+      end
+      out:extend(grid("Columns", { 4396, 280, 4396 }, { { left, {}, right } }))
+    else
+      line("Author Label", { run(who) }, when)
+      if when then line("Author", names, { run(date) }) else out:extend(own_paragraph("Author", flat, names)) end
+      date, when = "", nil
+    end
+  elseif #by > 0 then
     line("Author Label", { run(label("authors", #by > 1 and "Authors" or "Author")) }, places and { run(label("affiliations", "Affiliations")) } or not places and when)
     for i, a in ipairs(by) do
       local long = places and a.places ~= "" and measure(str(a.name)) * 9.4 > 222

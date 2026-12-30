@@ -523,7 +523,7 @@ window.FolioSlides = function () {
   function atoms(view) {
     var top = box(view).top - view.scrollTop, out = [], range = document.createRange(), text;
     function add(el, r) { if (r.height > 2) out.push({ el: el, top: r.top - top, bottom: r.bottom - top }); }
-    var long = view.clientHeight * .45;
+    var cap = view.querySelector('thead'), long = Math.min(view.clientHeight * .64, view.clientHeight - PEEK - (cap ? box(cap).height : 0));
     function whole(el) { var r = el.closest('tr'); return r && box(r).height <= long ? r : null; }
     list(view.querySelectorAll('tr')).forEach(function (r) { if (!r.closest('.html-widget') && whole(r)) add(r, box(r)); });
     list(view.querySelectorAll('img, svg, canvas, video, iframe, .html-widget, mjx-container[display="true"], .MathJax_Display, .katex-display')).forEach(function (m) {
@@ -849,6 +849,7 @@ window.FolioSlides = function () {
     deck.on('ready', function () { look(); setTimeout(look, 250); setTimeout(look, 1200); });
   }
   function fit(slide) {
+    if (slide.querySelector('#refs')) slide.classList.remove('scrollable', 'smaller');
     if (slide.classList.contains('scrollable')) return;
     films(slide);
     grids(slide);
