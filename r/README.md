@@ -9,8 +9,7 @@ If you use Quarto, you want [folio itself](https://github.com/isaacng5/quarto-fo
 ## Get started
 
 ```r
-install.packages("remotes")
-remotes::install_github("isaacng5/quarto-folio/r")
+install.packages("foliodown", repos = c("https://isaacng5.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 Then, at the top of your `.Rmd`:
@@ -81,7 +80,7 @@ See `?foliodown::folio_html`, `?foliodown::folio_pdf`, `?foliodown::folio_slides
 
 - Interactive charts and tables work on the page, but a PDF cannot hold them.
 - Tables from gt work in both. So do kableExtra's, though the PDF needs `always_allow_html: true` at the top of the document.
-- To update, run the `install_github()` line again.
+- To update, run the `install.packages()` line again. `remotes::install_github("isaacng5/quarto-folio/r")` works too, straight from GitHub.
 
 ## Licence
 

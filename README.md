@@ -48,8 +48,7 @@ Both commands put the extension in an `_extensions` folder inside your project. 
 folio also comes as an R package, so it works with R Markdown and Knit. In R:
 
 ```r
-install.packages("remotes")
-remotes::install_github("isaacng5/quarto-folio/r")
+install.packages("foliodown", repos = c("https://isaacng5.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 Then, at the top of your `.Rmd`:
@@ -170,7 +169,7 @@ Installed copies do not update themselves. Each project keeps the version it was
 quarto update isaacng5/quarto-folio
 ```
 
-Then render again. For the R package, run the `install_github()` line again instead. Documents you have already made keep the look they were built with.
+Then render again. For the R package, run the `install.packages()` line again instead. Documents you have already made keep the look they were built with.
 
 ## Example
 
