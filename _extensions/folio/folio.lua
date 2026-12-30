@@ -107,8 +107,29 @@ local function ungt(el)
 end
 
 local ROOM, PAD = 50, 1.9
-local function tidy(t)
-  local rows, simple = {}, true
+local FULL, SLIM = ROOM / .7, 5
+
+local function slice(t, columns)
+  local part = t:clone()
+  local function only(list)
+    local out = pandoc.List({})
+    for _, i in ipairs(columns) do out:insert(list[i]) end
+    return out
+  end
+  local function each(rows)
+    for _, r in ipairs(rows) do r.cells = only(r.cells) end
+    return rows
+  end
+  part.colspecs = only(t.colspecs)
+  part.head.rows = each(part.head.rows)
+  for _, b in ipairs(part.bodies) do b.head, b.body = each(b.head), each(b.body) end
+  part.foot.rows = each(part.foot.rows)
+  return part
+end
+
+local tidy
+function tidy(t, shared)
+  local rows, simple, spans = {}, true, false
   if t.classes:includes("gt_table") then
     local function each(r) ungt(r) for _, cell in ipairs(r.cells) do ungt(cell) end end
     ungt(t)
@@ -120,6 +141,7 @@ local function tidy(t)
     local col, out = 1, { body = is_body, cells = {} }
     for _, cell in ipairs(row.cells) do
       if cell.row_span > 1 then simple = false end
+      spans = spans or cell.col_span > 1
       if cell.col_span == 1 then
         out[col] = pandoc.utils.stringify(cell.contents):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
         out.cells[col] = cell
@@ -131,12 +153,14 @@ local function tidy(t)
   for _, r in ipairs(t.head.rows) do add(r, false) end
   for _, b in ipairs(t.bodies) do for _, r in ipairs(b.body) do add(r, true) end end
 
-  for _, r in ipairs(t.head.rows) do
-    for _, cell in ipairs(r.cells) do
-      for _, b in ipairs(cell.contents) do
-        if (b.t == "Plain" or b.t == "Para") and #b.content > 0 then
-          b.content:insert(1, typst("#folio-th["))
-          b.content:insert(typst("]"))
+  local function embolden()
+    for _, r in ipairs(t.head.rows) do
+      for _, cell in ipairs(r.cells) do
+        for _, b in ipairs(cell.contents) do
+          if (b.t == "Plain" or b.t == "Para") and #b.content > 0 then
+            b.content:insert(1, typst("#folio-th["))
+            b.content:insert(typst("]"))
+          end
         end
       end
     end
@@ -147,9 +171,12 @@ local function tidy(t)
     if caption then return captioned(caption, blocks) end
     return pandoc.Div(blocks)
   end
-  if not simple then return finish({ t }) end
+  if not simple then
+    embolden()
+    return finish({ t })
+  end
 
-  local want, least, total, floor, set = {}, {}, 0, 0, false
+  local want, least, hard, total, floor, set = {}, {}, {}, 0, 0, false
   for i, spec in ipairs(t.colspecs) do
     local seen, numbers = 0, true
     for _, r in ipairs(rows) do
@@ -159,12 +186,12 @@ local function tidy(t)
       end
     end
     numbers = numbers and seen > 0
-    want[i], least[i] = 1, 1
+    want[i], least[i], hard[i] = 1, 1, 0
     for _, r in ipairs(rows) do
       if r[i] then
         local w, l = size(r[i])
         if numbers and r.body then
-          l = w
+          l, hard[i] = w, math.max(hard[i], w)
           r.cells[i].contents = r.cells[i].contents:walk({ Space = function() return pandoc.Str("\u{a0}") end })
         end
         want[i], least[i] = math.max(want[i], w), math.max(least[i], l)
@@ -173,9 +200,63 @@ local function tidy(t)
     if numbers then spec[1] = pandoc.AlignCenter elseif spec[1] == pandoc.AlignDefault then spec[1] = pandoc.AlignLeft end
     want[i], least[i] = want[i] + PAD, least[i] + PAD
     total, floor = total + want[i], floor + least[i]
+    hard[i] = numbers and hard[i] or nil
     set = set or type(spec[2]) == "number" and spec[2] > 0
     t.colspecs[i] = spec
   end
+  for i, spec in ipairs(t.colspecs) do
+    if set and hard[i] and (hard[i] + PAD) / spec[2] > FULL then set = false end
+  end
+  local most = 999
+  local function at(cap, i) return math.max(hard[i] or 0, math.min(least[i] - PAD, cap)) + PAD end
+  local function sum(cap)
+    local all = 0
+    for i = 1, #t.colspecs do all = all + at(cap, i) end
+    return all
+  end
+  if not set and floor > FULL then
+    if sum(SLIM) > FULL and not spans and #t.colspecs > 3 then
+      local keep, parts, sets = not hard[1], pandoc.Blocks({}), {}
+      local first, stub = keep and 2 or 1, keep and at(SLIM, 1) or 0
+      local count = #t.colspecs - first + 1
+      local many = math.max(2, math.ceil((sum(SLIM) - stub) / (FULL - stub)))
+      while true do
+        sets = {}
+        local fits, from = true, first
+        for n = 1, many do
+          local to = first - 1 + math.floor(count * n / many + .5)
+          local columns, wide = pandoc.List(keep and { 1 } or {}), stub
+          for i = from, to do
+            columns:insert(i)
+            wide = wide + at(SLIM, i)
+          end
+          if wide > FULL then fits = false end
+          sets[n], from = columns, to + 1
+        end
+        if fits or many >= count then break end
+        many = many + 1
+      end
+      local shared = 0
+      for _, columns in ipairs(sets) do
+        local wide = 0
+        for _, i in ipairs(columns) do wide = wide + least[i] end
+        shared = math.max(shared, math.min(wide, FULL))
+      end
+      for _, columns in ipairs(sets) do parts:insert(tidy(slice(t, columns), shared)) end
+      return finish(parts)
+    end
+    local low, high = SLIM, FULL
+    for _ = 1, 12 do
+      most = (low + high) / 2
+      if sum(most) > FULL then high = most else low = most end
+    end
+    most, floor = low, 0
+    for i = 1, #t.colspecs do
+      least[i] = at(most, i)
+      floor = floor + least[i]
+    end
+  end
+  embolden()
   if not set then
     for i, spec in ipairs(t.colspecs) do
       if total <= ROOM then spec[2] = want[i] / total
@@ -184,9 +265,16 @@ local function tidy(t)
       t.colspecs[i] = spec
     end
   end
-  local need = 0
-  for i, spec in ipairs(t.colspecs) do need = math.max(need, least[i] / spec[2]) end
-  return finish({ pandoc.RawBlock("typst", string.format("#folio-table(%d, %.1f)[", #rows, need)), t, pandoc.RawBlock("typst", "]") })
+  local need = shared or 0
+  for i, spec in ipairs(t.colspecs) do
+    local asks = least[i] / spec[2]
+    if asks > FULL + .1 and not hard[i] then
+      most = math.min(most, math.max(3, spec[2] * FULL - PAD))
+      asks = FULL
+    end
+    need = math.max(need, asks)
+  end
+  return finish({ pandoc.RawBlock("typst", string.format("#folio-table(%d, %.1f, %.1f)[", #rows, need, most * .96)), t, pandoc.RawBlock("typst", "]") })
 end
 
 local function chunk(d)
@@ -252,6 +340,59 @@ local function keep_headings(blocks)
   return out
 end
 
+local picture_only
+function picture_only(b)
+  if b.t == "Figure" then return true end
+  if b.t == "Para" or b.t == "Plain" then return #b.content == 1 and b.content[1].t == "Image" end
+  if b.t ~= "Div" then return false end
+  if b.classes:includes("cell") or b.classes:includes("cell-output-display") then
+    local any = false
+    for _, x in ipairs(b.content) do
+      if picture_only(x) then any = true elseif x.t ~= "RawBlock" and x.t ~= "Null" then return false end
+    end
+    return any
+  end
+  if b.attributes.__quarto_custom_type ~= "FloatRefTarget" then return false end
+  local images, others = 0, 0
+  b:walk({ Image = function() images = images + 1 end, Table = function() others = others + 1 end, CodeBlock = function() others = others + 1 end })
+  return images > 0 and others == 0
+end
+local function figure_end(blocks, i)
+  local b = blocks[i]
+  if not b then return nil end
+  if picture_only(b) then return i end
+  if b.t ~= "RawBlock" or b.text ~= "#figure([" then return nil end
+  for k = i + 1, #blocks do
+    local x = blocks[k]
+    if x.t == "RawBlock" and x.text:match('kind: "quarto%-float%-') then
+      return x.text:match('kind: "quarto%-float%-fig"') and k or nil
+    end
+  end
+end
+local function keep_figures(blocks)
+  local out, i, touched = pandoc.Blocks({}), 1, false
+  while i <= #blocks do
+    out:insert(blocks[i])
+    if blocks[i].t == "Header" then
+      local last, count = i, 0
+      while true do
+        local stop = figure_end(blocks, last + 1)
+        if not stop then break end
+        last, count = stop, count + 1
+      end
+      if count > 0 and (count > 2 or not blocks[last + 1] or blocks[last + 1].t == "Header") then
+        touched = true
+        out:insert(pandoc.RawBlock("typst", "#folio-still.update(n => n + 1)"))
+        for k = i + 1, last do out:insert(blocks[k]) end
+        out:insert(pandoc.RawBlock("typst", "#folio-still.update(n => n - 1)"))
+        i = last
+      end
+    end
+    i = i + 1
+  end
+  if touched then return out end
+end
+
 local function plain(el)
   for _ in pairs(el.attributes) do return false end
   return el.identifier == "" and #el.classes == 0
@@ -289,12 +430,13 @@ local version = quarto and quarto.version or { 1, 99 }
 local old = version[1] == 1 and version[2] < 7
 local pdf = {
   { Meta = paper },
+  { Blocks = keep_figures },
   { Blocks = old and keep_headings or nil },
   { FloatRefTarget = joined },
   {
     Image = picture,
     Tabset = untab,
-    Table = tidy,
+    Table = function(t) return tidy(t) end,
     Figure = figure,
     Div = chunk,
     Str = words,

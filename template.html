@@ -53,7 +53,7 @@ div.csl-indent {
 <link href="template_files/libs/quarto-html/quarto-syntax-highlighting-fdb56d8742e7a731a4e29a1118bb234c.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="template_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="template_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="template_files/libs/bootstrap/bootstrap-f5ed1de558f89e3e8d35a073a7b21e15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="template_files/libs/bootstrap/bootstrap-427358490b72b097172dd3e8ef9ec136.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <link href="template_files/libs/quarto-contrib/folio-literata-3.103/literata.css" rel="stylesheet">
 <script src="template_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="template_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
@@ -835,6 +835,23 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     box.addEventListener('scroll', function () { fade(box); }, { passive: true });
   });
 
+  function maths() {
+    main.querySelectorAll('mjx-container:not([display="true"]), .katex').forEach(function (m) {
+      if (m.closest('.katex-display, mjx-container[display="true"]')) return;
+      var held = m.parentElement.classList.contains('folio-maths');
+      var box = held ? m.parentElement.parentElement : m.parentElement;
+      while (getComputedStyle(box).display.indexOf('inline') === 0) box = box.parentElement;
+      var wide = m.getBoundingClientRect().width > box.clientWidth + 1;
+      if (wide === held) return;
+      if (held) return m.parentElement.replaceWith(m);
+      var span = document.createElement('span');
+      span.className = 'folio-maths';
+      span.setAttribute('tabindex', '0');
+      m.before(span);
+      span.appendChild(m);
+    });
+  }
+
   main.querySelectorAll('a.lightbox').forEach(function (a) {
     var img = a.querySelector('img');
     if (!a.textContent.trim() && !(img && img.alt)) a.setAttribute('aria-label', 'Open picture');
@@ -1086,9 +1103,13 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     if (root.clientWidth !== lastW) reflow();
   });
   if ('ResizeObserver' in window) {
-    new ResizeObserver(function () { scrollers.forEach(fade); refresh(); }).observe(main);
+    new ResizeObserver(function () { scrollers.forEach(fade); maths(); refresh(); }).observe(main);
   }
-  window.addEventListener('load', function () { fitSite(); land(); scrollers.forEach(fade); refresh(); });
+  window.addEventListener('load', function () {
+    fitSite(); land(); scrollers.forEach(fade); refresh();
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) mj.startup.promise.then(maths); else maths();
+  });
   scrollers.forEach(fade);
   refresh();
 })();

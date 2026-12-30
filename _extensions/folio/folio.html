@@ -261,6 +261,23 @@
     box.addEventListener('scroll', function () { fade(box); }, { passive: true });
   });
 
+  function maths() {
+    main.querySelectorAll('mjx-container:not([display="true"]), .katex').forEach(function (m) {
+      if (m.closest('.katex-display, mjx-container[display="true"]')) return;
+      var held = m.parentElement.classList.contains('folio-maths');
+      var box = held ? m.parentElement.parentElement : m.parentElement;
+      while (getComputedStyle(box).display.indexOf('inline') === 0) box = box.parentElement;
+      var wide = m.getBoundingClientRect().width > box.clientWidth + 1;
+      if (wide === held) return;
+      if (held) return m.parentElement.replaceWith(m);
+      var span = document.createElement('span');
+      span.className = 'folio-maths';
+      span.setAttribute('tabindex', '0');
+      m.before(span);
+      span.appendChild(m);
+    });
+  }
+
   main.querySelectorAll('a.lightbox').forEach(function (a) {
     var img = a.querySelector('img');
     if (!a.textContent.trim() && !(img && img.alt)) a.setAttribute('aria-label', 'Open picture');
@@ -512,9 +529,13 @@
     if (root.clientWidth !== lastW) reflow();
   });
   if ('ResizeObserver' in window) {
-    new ResizeObserver(function () { scrollers.forEach(fade); refresh(); }).observe(main);
+    new ResizeObserver(function () { scrollers.forEach(fade); maths(); refresh(); }).observe(main);
   }
-  window.addEventListener('load', function () { fitSite(); land(); scrollers.forEach(fade); refresh(); });
+  window.addEventListener('load', function () {
+    fitSite(); land(); scrollers.forEach(fade); refresh();
+    var mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) mj.startup.promise.then(maths); else maths();
+  });
   scrollers.forEach(fade);
   refresh();
 })();
