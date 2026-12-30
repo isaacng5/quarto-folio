@@ -69,6 +69,7 @@ Knit makes the web page, and the arrow beside it makes the PDF. References like 
 - Links to a figure inside a closed tab or a folded callout open it for you.
 - One button cycles between light, dark and paper colours. The page remembers the reader's choice, and always prints in the light colours.
 - Data frames print as clean tables on their own, so there is no need to call `kable()`.
+- Long words, web addresses, wide tables and big equations stay inside the page, on a phone too.
 - Quarto's own title banner and lightbox are switched on, so figures open full size when clicked.
 - Someone using a screen reader hears each figure's caption. Write your own description with `fig-alt` and they hear that instead.
 - The page brings its own font rather than asking Google for it.

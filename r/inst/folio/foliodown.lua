@@ -484,6 +484,13 @@ function Pandoc(doc)
     meta.labels = { published = "Published", abstract = "Abstract" }
   end
 
+  if meta.keywords then
+    local all = pandoc.utils.type(meta.keywords) == "List" and meta.keywords or { meta.keywords }
+    local names_only = pandoc.List({})
+    for _, k in ipairs(all) do names_only:insert(str(k)) end
+    meta["folio-keywords"] = table.concat(names_only, ", ")
+  end
+
   local wanted = meta["folio-number"] and str(meta["folio-number"]) == "true"
   local blocks = html and doc.blocks or doc.blocks:walk({ RawBlock = read_html })
   blocks = blocks:walk(shape)

@@ -64,7 +64,35 @@
   }
   words.trim(regex("[.。]"), at: end)
 }
+#let folio-area(cols: 1) = {
+  let edge = if type(page.margin) == dictionary { page.margin } else if page.margin == auto { (:) } else {
+    (left: page.margin, right: page.margin, top: page.margin, bottom: page.margin)
+  }
+  let side(k) = folio-length(edge.at(k, default: 25mm))
+  let foot = page.height - side("bottom")
+  (width: (page.width - side("left") - side("right")) / cols, height: foot - side("top"), foot: foot)
+}
+#let folio-loose(limit, body) = {
+  show regex("[^\s\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Thai}\p{Arabic}]{10,}"): it => context {
+    let most = if type(limit) == function { limit() } else { limit.to-absolute() }
+    let wide(words) = measure(text(words)).width > most
+    if not wide(it.text) { it } else {
+      for part in it.text.matches(regex("[^/?&=.,;:_-]*[/?&=.,;:_-]*")).map(m => m.text).filter(t => t != "") {
+        let letters = part.clusters()
+        if wide(part) and letters.len() > 9 {
+          letters.slice(0, 3).join()
+          for x in letters.slice(3, -4) { h(.001pt); x }
+          h(.001pt)
+          letters.slice(-4).join()
+        } else { part }
+        h(.001pt)
+      }
+    }
+  }
+  body
+}
 #let folio-balance(body) = layout(room => {
+  let body = folio-loose(room.width, body)
   let tall(w) = measure(block(width: w, body)).height
   let (goal, low, high) = (tall(room.width), room.width * .4, room.width)
   for _ in range(9) {
@@ -79,12 +107,13 @@
   width: 100%, stroke: (left: 2pt + folio.line), inset: (left: 11pt, y: 2pt), text(fill: folio.muted, body),
 )
 #let folio-th(body) = text(weight: 700, fill: folio.accent, body)
-#let folio-table(rows, need, body) = {
+#let folio-table(rows, need, most, body) = {
   [#metadata((folio-rows: rows))]
   if need < 25 { body } else {
     layout(room => {
       let em = measure(h(.88em)).width
       show table: set text(size: calc.max(.4, calc.min(1, room.width / (need * em))) * .88em)
+      show table: it => folio-loose(most * 1em, it)
       body
     })
   }
@@ -102,9 +131,11 @@
   if done { align(center + horizon, text(size: .72em, weight: 700, fill: folio.accent)[✓]) },
 ) + h(.12em)
 #let folio-together(above, body) = block(above: above, breakable: false, body)
-#let folio-code(words) = box(
-  fill: folio.bg-2, inset: (x: .28em), outset: (y: .26em), radius: .22em, text(fill: folio.code, raw(words)),
-)
+#let folio-code(words) = if words.len() > 30 {
+  highlight(fill: folio.bg-2, top-edge: 1em, bottom-edge: -.3em, text(fill: folio.code, raw(words)))
+} else {
+  box(fill: folio.bg-2, inset: (x: .28em), outset: (y: .26em), radius: .22em, text(fill: folio.code, raw(words)))
+}
 #let folio-box = (width: 100%, fill: folio.panel, stroke: .6pt + folio.line, radius: 4pt, inset: (x: 9pt, y: 8pt))
 #let Skylighting(fill: none, number: false, start: 1, rows) = block(..folio-box, {
   for (i, row) in rows.enumerate() {
@@ -138,13 +169,10 @@ $endif$
   context {
     let (n, spots) = (folio-nth.get().first(), query(<folio-spot>))
     let at = if n <= spots.len() { spots.at(n - 1).location().position() } else { (page: 0, y: 0pt) }
-    let edge = if type(page.margin) == dictionary { page.margin } else { (:) }
-    let side(k) = folio-length(edge.at(k, default: 25mm))
-    let wide = (page.width - side("left") - side("right")) / cols
-    let tall = measure(block(width: wide, it)).height
-    let foot = page.height - side("bottom")
-    let room = at.page == 1 and at.y + tall + 30pt < foot
-    if tall > foot - side("top") { set block(breakable: true); it }
+    let area = folio-area(cols: cols)
+    let tall = measure(block(width: area.width, it)).height
+    let room = at.page == 1 and at.y + tall + 30pt < area.foot
+    if tall > area.height { set block(breakable: true); it }
     else if folio-still.get() > 0 or room and n == 1 { it }
     else { place(if room { bottom } else { auto }, float: true, it) }
   }
@@ -269,7 +297,8 @@ $endif$
   }
   let label(it) = text(size: .76em, weight: 600, fill: c.muted, it)
   let value(it) = text(font: folio-serif, size: .98em, style: "italic", fill: c.muted, it)
-  let pair(..cells) = block(below: 13pt, grid(columns: (1fr, 1fr), column-gutter: 14pt, row-gutter: 6pt, ..cells))
+  let pair(..cells) = block(below: 13pt, folio-loose(() => folio-area().width * .47, grid(columns: (1fr, 1fr), column-gutter: 14pt, row-gutter: 6pt, ..cells)))
+  let steady(body) = folio-loose(() => { let w = folio-area(cols: cols).width; calc.min(w * .95, calc.max(w * .45, measure(h(22em)).width)) }, body)
   let who = labels.at("authors", default: [Author])
   let when = labels.at("date", default: [Published])
   let then = if modified != none { label(labels.at("modified", default: [Modified])) }
@@ -283,7 +312,7 @@ $endif$
   } else if date != none { pair(label(when), then, value(date), later) }
   let part(name, body) = {
     block(above: 15pt, below: 7.5pt, text(size: .8em, fill: c.ink-2, upper(name)))
-    block(above: 0pt, below: 18pt, { set text(size: .92em); set par(leading: .68em); body })
+    block(above: 0pt, below: 18pt, { set text(size: .92em); set par(leading: .68em); steady(body) })
   }
   if abstract != none { part(labels.at("abstract", default: [Abstract]), abstract) }
   if keywords != () { part(labels.at("keywords", default: [Keywords]), keywords.join[, ]) }
@@ -297,8 +326,8 @@ $endif$
       show footnote: none
       block(above: 18pt, below: 24pt, grid(
         columns: if rail { (1fr, 1fr) } else { (1fr,) }, column-gutter: 26pt,
-        { block(below: 1em, label(toc-title)); folio-contents(toc-depth) },
-        ..if rail { ({ block(below: 1em, label(name)); folio-rail(found.fig); folio-rail(found.tbl) },) },
+        folio-loose(() => folio-area().width * if rail { .32 } else { .8 }, { block(below: 1em, label(toc-title)); folio-contents(toc-depth) }),
+        ..if rail { (folio-loose(() => folio-area().width * .34, { block(below: 1em, label(name)); folio-rail(found.fig); folio-rail(found.tbl) }),) },
       ))
     }
   }
@@ -321,15 +350,35 @@ $endif$
   show raw.where(block: true): it => if folio-mode == "dark" and it.lang != none { raw(it.text, block: true) } else { it }
   show <refs>: set par(hanging-indent: 1.5em)
 
-  show image: it => box(radius: 2.4%, clip: true, it)
+  show image: it => context {
+    let plain = box(radius: 2.4%, clip: true, it)
+    if not (it.width, it.height).all(x => x == auto or type(x) == length or type(x) == relative and x.ratio == 0%) { return plain }
+    let (full, area) = (measure(it), folio-area(cols: cols))
+    let w = if it.width == auto and it.height == auto { calc.min(full.width, area.width) } else { full.width }
+    if full.width == 0pt { return plain }
+    let h = full.height * (w / full.width)
+    let share = calc.min(1, area.width / w, area.height * .8 / h)
+    if share > .999 { return plain }
+    let file = it.at("source", default: it.at("path", default: none))
+    if file == none { return plain }
+    image(file, width: w * share, height: h * share, alt: it.at("alt", default: none))
+  }
+  show math.equation.where(block: true): it => context {
+    let (need, room) = (measure(it).width, folio-area(cols: cols).width)
+    if need <= room { return it }
+    set text(size: calc.max(.5, room / need) * 1em)
+    it
+  }
   set figure(gap: .95em)
   show figure: set block(above: 1.7em, below: 2em)
   show figure.caption: set align(left)
   show figure.caption: set text(size: .9em, fill: c.muted)
   show figure.caption: set par(leading: .6em)
+  show figure.caption: it => layout(room => folio-loose(room.width, it))
   set place(clearance: 2.5em)
   show figure: it => {
     show figure: set figure(outlined: false) if not folio-boxed(it)
+    show figure: part => layout(room => folio-loose(room.width, part))
     let long = folio-rows(it.body) > 24 or it.kind == "quarto-float-lst"
     if folio-boxed(it) { it }
     else if it.kind in ("quarto-float-fig", image) and it.outlined and it.placement == none { folio-float(cols, it) }
@@ -345,5 +394,5 @@ $endif$
   show table: set align(left)
   show table: set par(leading: .5em)
 
-  if cols == 1 { doc } else { columns(cols, doc) }
+  if cols == 1 { steady(doc) } else { columns(cols, steady(doc)) }
 }

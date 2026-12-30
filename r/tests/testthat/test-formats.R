@@ -211,3 +211,24 @@ test_that("this copy of the look matches the Quarto extension", {
     expect_identical(readLines(file.path(ext, file)), readLines(asset(file)), info = "Run r/tools/update.sh")
   }
 })
+
+test_that("a table with far too many columns is split, and pictures stay under their heading", {
+  skip_without_typst()
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file.copy("pic.png", dir)
+  wide <- paste0("| ", paste(paste0("Measurement_", 1:25), collapse = " | "), " |")
+  writeLines(c(
+    "---", "title: T", "keywords: [one, \"https://example.com/a\"]", "---", "", "# A", "", wide,
+    paste0("|", strrep("--|", 25)), paste0("| ", paste(1000 + 1:25, collapse = " | "), " |"), "",
+    "# B", "", "![One.](pic.png)", "", "# C", "", "Words."
+  ), file.path(dir, "t.Rmd"))
+  rmarkdown::render(file.path(dir, "t.Rmd"), folio_pdf(keep_typ = TRUE), quiet = TRUE)
+  typ <- paste(readLines(file.path(dir, "t.typ"), encoding = "UTF-8"), collapse = "\n")
+  typ <- substr(typ, regexpr("#show: folio-page", typ, fixed = TRUE), nchar(typ))
+  expect_gt(count(typ, "#folio-table\\("), 1)
+  expect_equal(count(typ, "folio-still.update"), 2)
+  html <- rmarkdown::render(file.path(dir, "t.Rmd"), folio_html(), quiet = TRUE)
+  html <- paste(readLines(html, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  expect_match(html, "<meta name=\"keywords\" content=\"one,\\s*https://example.com/a\">")
+})

@@ -1,3 +1,11 @@
+# foliodown 1.3.3
+
+* Very long words, web addresses, code and equations stay inside the page and the PDF. Before, they could run off the edge.
+* A table with too many columns for a PDF page is split into several, one under the other. Before, the text shrank until nobody could read it.
+* Very tall pictures, and ones asked for at a huge size, are made to fit.
+* In the PDF, a section with only charts in it keeps them under its heading.
+* A web address among the keywords no longer spills onto the page.
+
 # foliodown 1.3.2
 
 * The page brings its own font, so it no longer asks Google for one.
