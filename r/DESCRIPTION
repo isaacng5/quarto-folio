@@ -1,6 +1,6 @@
 Package: foliodown
 Title: Easy to Read Reports from R Markdown
-Version: 1.4.0
+Version: 1.4.1
 Authors@R: 
     person("Isaac", "Ng", , "isaacng5@users.noreply.github.com", role = c("aut", "cre", "cph"))
 Description: R Markdown formats in the folio style. A document becomes a web

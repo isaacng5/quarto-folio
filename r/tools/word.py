@@ -143,11 +143,13 @@ style("Figure", para(before=168, after=220, line=240), rank=17)
 style("Captioned Figure", para(before=240, after=0, stay=True), base="Figure", rank=17)
 
 tight = dict(before=0, after=0, line=250)
-style("Table Text", para(**tight), run(size=18), rank=18)
+style("Table Text", para(whole=True, **tight), run(size=18), rank=18)
 style("Table Heading", para(stay=True), run(bold=True, colour=INK), base="TableText", rank=18)
 for name, size in (("Small", 15), ("Tiny", 12)):
     style(f"Table Text {name}", r=run(size=size), base="TableText", rank=18)
     style(f"Table Heading {name}", r=run(size=size), base="TableHeading", rank=18)
+    style(f"Table Text {name} Kept", para(stay=True), base=f"TableText{name}", rank=18, show=False)
+style("Table Text Kept", para(stay=True), base="TableText", rank=18, show=False)
 style("Table End", para(before=0, after=0, exact=80), run(size=12), then="BodyText", rank=40)
 style("Front End", para(before=0, after=0, exact=320), run(size=2), then="BodyText", rank=40)
 style("Heading Gap", para(before=0, after=0, exact=54, stay=True), run(size=2), then="BodyText", rank=40)
@@ -166,7 +168,7 @@ style("Box Foot", para(before=0, after=0, exact=20, right=-260, side="right"), r
 style("Tab Title", para(before=240, after=120, stay=True, border="<w:pBdr>" + edges(["bottom"], LINE, 5, {"bottom": 4}) + "</w:pBdr>"),
       run(bold=True, size=19), then="BodyText", rank=21)
 
-style("TOC Heading", para(before=130, after=97, line=240), run(bold=True, colour=MUTED, size=14), then="TOC1", rank=39)
+style("TOC Heading", para(before=130, after=97, line=240, stay=True), run(bold=True, colour=MUTED, size=14), then="TOC1", rank=39)
 for level, (left, size, colour) in enumerate([(0, 17, SOFT), (140, 16, MUTED), (280, 16, MUTED)], 1):
     style(f"toc {level}", para(after=56, line=240, left=left, right=300, tabs=[("right", 4240)]), run(colour=colour, size=size), then="Normal", rank=39, ident=f"TOC{level}")
 style("table of figures", para(after=110, line=250), run(bold=True, colour=INK, size=16), then="Normal", rank=39, ident="TableofFigures")

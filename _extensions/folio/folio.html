@@ -234,6 +234,13 @@
     }
   });
 
+  var SPAN = /^[\d\s.,;:%()[\]<>=~+*\/\u2264\u2265\u00b1\u2013\u2212\u00d7-]+$/;
+  main.querySelectorAll('table td, table th').forEach(function (c) {
+    var words = c.textContent.trim(), head = c.tagName === 'TH';
+    if (words.length > (head ? 8 : 24) || !/\s/.test(words)) return;
+    if (head || /\d/.test(words) && SPAN.test(words.replace(/\bto\b/g, ''))) c.classList.add('folio-span');
+  });
+
   var scrollers = [];
   main.querySelectorAll('table').forEach(function (t) {
     if (t.parentElement.closest('table')) return;
@@ -279,8 +286,12 @@
   function snug(box) {
     if (box.folioWidth === box.clientWidth || off(box) || !box.querySelector('table')) return;
     box.folioWidth = box.clientWidth;
-    box.classList.remove('is-snug');
-    if (box.scrollWidth - box.clientWidth <= 2) return;
+    box.classList.remove('is-snug', 'is-even');
+    if (box.scrollWidth - box.clientWidth <= 2) {
+      box.classList.add('is-even');
+      if (box.scrollWidth - box.clientWidth > 2) box.classList.remove('is-even');
+      return;
+    }
     box.classList.add('is-snug');
     if (box.scrollWidth - box.clientWidth > 2) box.classList.remove('is-snug');
   }
@@ -497,6 +508,7 @@
       cap.appendChild(words);
       captions.push({ cap: cap, words: words });
     });
+    gather();
     var people = document.querySelectorAll('#title-block-header .quarto-title-meta-author p.author');
     var grid = people.length && people[0].closest('.quarto-title-meta-author');
     if (!grid) {
@@ -507,6 +519,56 @@
       cut: function () { return depth(people[6], grid); },
       more: 'and ' + (people.length - 6) + ' more', less: 'Show fewer', cls: 'is-flat', peek: 0
     });
+  }
+  function gather() {
+    var grid = document.querySelector('#title-block-header .quarto-title-meta-author');
+    var lone = !grid && document.querySelector('#title-block-header .quarto-title-meta .quarto-title-meta-contents');
+    var all = lone && !lone.querySelector('.date') ? [].slice.call(lone.querySelectorAll('p')) : [];
+    if (all.length > 6) {
+      all.slice(1).forEach(function (p) {
+        while (all[0].lastChild && all[0].lastChild.nodeType === 3 && !all[0].lastChild.data.trim()) all[0].lastChild.remove();
+        if (all[0].lastChild && all[0].lastChild.nodeType === 3) all[0].lastChild.data = all[0].lastChild.data.replace(/\s+$/, '');
+        all[0].appendChild(document.createTextNode(', '));
+        while (p.firstChild) all[0].appendChild(p.firstChild);
+        p.remove();
+      });
+      if (lone.parentElement.parentElement.children.length === 1) lone.parentElement.style.gridColumn = '1 / -1';
+      return;
+    }
+    var parts = grid ? [].filter.call(grid.children, function (k) { return k.matches('.quarto-title-meta-contents'); }) : [];
+    var rows = [], where = [], total = 0;
+    for (var i = 0; i + 1 < parts.length; i += 2) {
+      var who = parts[i].querySelector('p.author');
+      if (!who) return;
+      rows.push({ who: who, at: [].map.call(parts[i + 1].querySelectorAll('p.affiliation'), function (p) {
+        var key = p.textContent.replace(/\s+/g, ' ').trim(), n = where.map(function (w) { return w.key; }).indexOf(key);
+        total++;
+        return n < 0 ? where.push({ key: key, p: p }) : n + 1;
+      }) });
+    }
+    if (rows.length < 4 || where.length >= total) return;
+    var names = document.createElement('p'), marks = where.length > 1;
+    names.className = 'author';
+    function mark(text) {
+      var s = document.createElement('sup');
+      s.textContent = text;
+      return s;
+    }
+    rows.forEach(function (r, n) {
+      if (n) names.appendChild(document.createTextNode(', '));
+      while (r.who.lastChild && r.who.lastChild.nodeType === 3 && !r.who.lastChild.data.trim()) r.who.lastChild.remove();
+      if (r.who.lastChild && r.who.lastChild.nodeType === 3) r.who.lastChild.data = r.who.lastChild.data.replace(/\s+$/, '');
+      while (r.who.firstChild) names.appendChild(r.who.firstChild);
+      if (marks && r.at.length) names.appendChild(mark(r.at.join(',')));
+    });
+    parts[0].replaceChildren(names);
+    parts[1].replaceChildren.apply(parts[1], where.map(function (w, n) {
+      if (marks) w.p.insertBefore(mark(n + 1), w.p.firstChild);
+      return w.p;
+    }));
+    parts.slice(2).forEach(function (p) { p.remove(); });
+    grid.classList.add('folio-crowd');
+    grid.classList.toggle('has-marks', marks);
   }
   function clamp() {
     captions.forEach(function (c) {

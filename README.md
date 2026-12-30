@@ -72,6 +72,7 @@ Knit makes the web page, and the arrow beside it makes the others. References li
 - Links to a figure inside a closed tab or a folded callout open it for you.
 - One button cycles between light, dark and paper colours. The page remembers the reader's choice, and always prints in the light colours.
 - Data frames print as clean tables on their own, so there is no need to call `kable()`.
+- When four or more authors share affiliations, each one is listed once, with small numbers after the names.
 - Long tables, code and captions fold behind a small button that says what's there, such as **Show all 153 rows**. Wide tables slide sideways and keep their first column in view. Searching, links and printing still reach all of it. `folio-fold: false` switches this off.
 - Long words, web addresses and big equations stay inside the page, on a phone too.
 - Quarto's own title banner and lightbox are switched on, so figures open full size when clicked.
@@ -99,7 +100,7 @@ Interactive charts cannot go in a PDF. Tables from gt can, and so can kableExtra
 **A talk from your report.** Add `folio-revealjs` to a document that already makes a page or a PDF, and the slides are a short version of it. You don't write them.
 
 - Each section gets a title slide that shows where you are.
-- A paragraph becomes its main sentence. The whole paragraph goes into your speaker notes.
+- A paragraph becomes its main sentence. The whole paragraph goes into your speaker notes. Long captions are shortened the same way.
 - Every chart and table gets a slide, and the headline is the sentence in your text that mentions it.
 - `folio-slides: full` keeps every word instead.
 

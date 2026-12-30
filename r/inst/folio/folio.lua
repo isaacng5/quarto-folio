@@ -52,6 +52,14 @@ local function described(f)
   return f
 end
 
+local OWN = { fig = true, tbl = true, lst = true, eq = true, sec = true }
+local function anchored(f)
+  if f.identifier == "" or OWN[f.identifier:match("^(%a+)%-") or ""] then return nil end
+  local id = f.identifier
+  f.identifier = ""
+  return pandoc.Div({ f }, pandoc.Attr(id))
+end
+
 local function typst(text) return pandoc.RawInline("typst", text) end
 local function quoted(text)
   return '"' .. text:gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("\n", "\\n") .. '"'
@@ -201,6 +209,12 @@ local function numeric(text)
   return text:match("^%d[%d.,]*$") ~= nil or text:match("^%.%d+$") ~= nil
 end
 
+local function interval(text)
+  if #text > 40 or not text:match("%d") then return false end
+  for _, s in ipairs({ "≤", "≥", "±", "–", "−", "×", "\u{a0}" }) do text = text:gsub(s, "") end
+  return text:gsub(" to ", ""):gsub("[%d .,;:%%()%[%]<>=~+*/-]", "") == ""
+end
+
 local thin, fat = "[ijlftrI.,:;'|!()%[%]]", "[mwMW@%%]"
 local function size(text)
   local all, longest, word = 0, 0, 0
@@ -311,11 +325,11 @@ function tidy(t, shared)
 
   local want, least, hard, total, floor, set = {}, {}, {}, 0, 0, false
   for i, spec in ipairs(t.colspecs) do
-    local seen, numbers = 0, true
+    local seen, numbers, spans_too = 0, true, true
     for _, r in ipairs(rows) do
       local text = r.body and r[i]
       if text and text ~= "" and text ~= "NA" and text ~= "—" then
-        seen, numbers = seen + 1, numbers and numeric(text)
+        seen, numbers, spans_too = seen + 1, numbers and numeric(text), spans_too and (numeric(text) or interval(text))
       end
     end
     numbers = numbers and seen > 0
@@ -328,6 +342,7 @@ function tidy(t, shared)
           l, hard[i] = w, math.max(hard[i], w)
           r.cells[i].contents = r.cells[i].contents:walk({ Space = function() return pandoc.Str("\u{a0}") end })
         end
+        if spans_too and seen > 0 and r.body and w < 14 then l = w end
         want[i], least[i] = math.max(want[i], w), math.max(least[i], l)
       end
     end
@@ -408,7 +423,13 @@ function tidy(t, shared)
     end
     need = math.max(need, asks)
   end
-  return finish({ pandoc.RawBlock("typst", string.format("#folio-table(%d, %.1f, %.1f)[", #rows, need, most * .96)), t, pandoc.RawBlock("typst", "]") })
+  local lines = 1
+  for _, r in ipairs(rows) do
+    for i, spec in ipairs(t.colspecs) do
+      if r[i] then lines = math.max(lines, (size(r[i])) / math.max(1, spec[2] * math.max(need, ROOM) - PAD)) end
+    end
+  end
+  return finish({ pandoc.RawBlock("typst", string.format("#folio-table(%d, %.1f, %.1f, %s)[", #rows, need, most * .96, tostring(lines > 12))), t, pandoc.RawBlock("typst", "]") })
 end
 
 local function chunk(d)
@@ -462,13 +483,26 @@ local function joined(f)
   return f
 end
 local function figure(f)
-  if f.identifier ~= "" or #f.caption.long == 0 or f.classes:includes("folio-part") then return nil end
+  if #f.caption.long == 0 or f.classes:includes("folio-part") then return nil end
   local out = pandoc.Inlines({ typst("#figure(" .. on_side(side_in(f, f.content))) })
   out:extend(pandoc.utils.blocks_to_inlines(f.content))
   out:insert(typst("]), caption: ["))
   out:extend(pandoc.utils.blocks_to_inlines(f.caption.long))
-  out:insert(typst('], kind: "quarto-float-fig", supplement: "Figure", numbering: none)'))
+  local id = f.identifier
+  id = id == "" and "" or id:match("^[%w_][%w_.:-]*$") and " <" .. id .. ">" or " #label(" .. quoted(id) .. ")"
+  out:insert(typst('], kind: "quarto-float-fig", supplement: "Figure", numbering: none)' .. id))
   return pandoc.Plain(out)
+end
+local LOOSE = { "cell", "cell-output-display", "cell-output" }
+local function settle(d)
+  if d.attributes.__quarto_custom or d.attributes.__quarto_custom_type then return nil end
+  for _, class in ipairs(LOOSE) do if d.classes:includes(class) then return nil end end
+  local found = false
+  d:walk({ Figure = function() found = true end, Div = function(x) if x.attributes.__quarto_custom_type == "FloatRefTarget" then found = true end end })
+  if not found then return nil end
+  d.content:insert(1, pandoc.RawBlock("typst", "#folio-still.update(n => n + 1)"))
+  d.content:insert(pandoc.RawBlock("typst", "#folio-still.update(n => n - 1)"))
+  return d
 end
 local function alone(p)
   if #p.content ~= 1 or p.content[1].t ~= "Image" then return nil end
@@ -481,29 +515,6 @@ local function untab(t)
   for _, tab in ipairs(t.tabs) do
     out:insert(pandoc.Plain({ typst("#folio-tab["), pandoc.Span(quarto.utils.as_inlines(tab.title)), typst("]") }))
     out:extend(quarto.utils.as_blocks(tab.content))
-  end
-  return out
-end
-
-local levels, shift = { "4.31em", "3.15em", "2.24em" }, 1
-local function keep_headings(blocks)
-  local out, i = pandoc.Blocks({}), 1
-  while i <= #blocks do
-    local last = i
-    while blocks[i].t == "Header" and blocks[last + 1] and blocks[last + 1].t == "Header" do last = last + 1 end
-    local after = blocks[i].t == "Header" and blocks[last + 1]
-    local callout = after and after.t == "Div" and after.attributes.__quarto_custom_type == "Callout"
-    local whole = after and #pandoc.utils.stringify(after) < 1500 and (last > i and after.t == "Para" or callout)
-    if whole then
-      out:insert(pandoc.RawBlock("typst", "#folio-together(" .. (levels[blocks[i].level - shift] or "2em") .. ")["))
-      last = last + 1
-    end
-    for n = i, last do out:insert(blocks[n]) end
-    if whole then
-      out:insert(pandoc.RawBlock("typst", "]"))
-      if blocks[last + 1] and blocks[last + 1].t:match("List$") then out:insert(pandoc.RawBlock("typst", "#parbreak()")) end
-    elseif after and after.t:match("List$") then out:insert(pandoc.RawBlock("typst", "#parbreak()")) end
-    i = last + 1
   end
   return out
 end
@@ -524,6 +535,60 @@ function picture_only(b)
   local images, others = 0, 0
   b:walk({ Image = function() images = images + 1 end, Table = function() others = others + 1 end, CodeBlock = function() others = others + 1 end })
   return images > 0 and others == 0
+end
+local function small_table(b)
+  if b.t == "Div" and b.attributes.__quarto_custom_type and b.attributes.__quarto_custom_type ~= "FloatRefTarget" then return false end
+  local tables, rows, others = 0, 0, false
+  local function look(t)
+    tables = tables + 1
+    for _, body in ipairs(t.bodies) do rows = rows + #body.body end
+  end
+  if b.t == "Table" then look(b) elseif b.t == "Div" then b:walk({ Table = look, Figure = function() others = true end, Image = function() others = true end }) end
+  return tables == 1 and not others and rows <= 16
+end
+local levels, shift = { "4.31em", "3.15em", "2.24em" }, 1
+local function keep_headings(blocks)
+  local out, i = pandoc.Blocks({}), 1
+  while i <= #blocks do
+    local last = i
+    while blocks[i].t == "Header" and blocks[last + 1] and blocks[last + 1].t == "Header" do last = last + 1 end
+    local after, past = blocks[i].t == "Header" and blocks[last + 1], last + 1
+    while after and blocks[past] and picture_only(blocks[past]) do past = past + 1 end
+    local charts = past > last + 1 and blocks[past] and blocks[past].t == "Para" and #pandoc.utils.stringify(blocks[past]) < 1500 and pandoc.Blocks({}) or nil
+    if charts then
+      for n = last + 1, past - 1 do charts:insert(blocks[n]) end
+      after = blocks[past]
+    end
+    local callout = after and after.t == "Div" and after.attributes.__quarto_custom_type == "Callout"
+    local long = after and #pandoc.utils.stringify(after) or 0
+    local whole = after and (long < 1500 and ((last > i or charts) and after.t == "Para" or callout or after.t == "BlockQuote") or long < 900 and small_table(after))
+    if whole then
+      out:insert(pandoc.RawBlock("typst", "#folio-together(" .. (levels[blocks[i].level - shift] or "2em") .. ")["))
+      last = last + 1
+    end
+    for n = i, last do out:insert(charts and whole and n == last and after or blocks[n]) end
+    if whole then
+      out:insert(pandoc.RawBlock("typst", "]"))
+      if charts then
+        out:extend(charts)
+        last = past
+      end
+      if blocks[last + 1] and blocks[last + 1].t:match("List$") then out:insert(pandoc.RawBlock("typst", "#parbreak()")) end
+    elseif after and after.t:match("List$") then out:insert(pandoc.RawBlock("typst", "#parbreak()")) end
+    i = last + 1
+  end
+  return out
+end
+
+local function bare_heading(h)
+  local plain, hidden = h.classes:includes("unnumbered"), h.classes:includes("unlisted")
+  if not plain and not hidden then return nil end
+  local id = h.identifier:match("^[%w_][%w_.:-]*$")
+  local open = "#heading(level: " .. math.max(1, h.level - shift) .. (plain and ", numbering: none" or "") .. (hidden and ", outlined: false" or "") .. ")["
+  local out = pandoc.Inlines({ typst(open) })
+  out:extend(h.content)
+  out:insert(typst("]" .. (id and " <" .. id .. ">" or "")))
+  return pandoc.Plain(out)
 end
 local function figure_end(blocks, i)
   local b = blocks[i]
@@ -651,6 +716,8 @@ local pdf = {
   { Blocks = keep_figures },
   { Header = old and function(h) if h.level == 1 then shift = 0 end end or nil },
   { Blocks = old and keep_headings or nil },
+  { Header = old and bare_heading or nil },
+  { Div = settle },
   { FloatRefTarget = joined },
   { BulletList = task_list, OrderedList = numbered_list },
   {
@@ -800,6 +867,7 @@ local function stands(sentence)
   local first = (text:match("^%a+") or ""):lower()
   local second = (text:match("^%a+[ \t\r\n]+(%a+)") or ""):lower()
   if (first == "every" or first == "each" or first == "all" or first == "most" or first == "many") and (second == "one" or second == "of" or second == "were" or second == "are" or second == "had" or second == "have") then return false end
+  for _, el in ipairs(sentence) do if el.t == "Cite" and not floating(el) then return false end end
   return #text <= 130 and count(sentence) > 3 and not leans[first] and not text:match(":$") and not points_at(sentence)
 end
 local function headed(sentence)
@@ -883,23 +951,35 @@ local function names_of(block)
 end
 
 local floats = {}
+local CAPTION = 24
+local function trimmed(all, from)
+  local kept, used = pandoc.Inlines({}), 0
+  for i = from, #all do
+    local n = count(all[i])
+    if used > 0 and used + n > CAPTION then return kept, true end
+    if used > 0 then kept:insert(pandoc.Space()) end
+    kept:extend(all[i])
+    used = used + n
+  end
+  return kept, false
+end
 local function knitted(block)
   local found = nil
   pandoc.Blocks({ block }):walk({ Div = function(d)
     if found or not (d.classes:includes("folio-figure") or d.classes:includes("folio-table")) then return nil end
     found = { id = norm(d.identifier), title = "", kind = d.classes:includes("folio-table") and "Table" or "Figure" }
-    for _, c in ipairs(d.content) do if c.t == "Div" and c.classes:includes("folio-caption") then found.title = str(c) end end
+    for _, c in ipairs(d.content) do if c.t == "Div" and c.classes:includes("folio-caption") then found.title = str(c) found.words = c.content[1] and c.content[1].content end end
     return nil
   end, Table = function(t)
     if not found and #t.caption.long > 0 then
       local id, rest = str(t.caption.long):match("^%(\\?#(%a+:[^ \t\r\n%)]+)%)[ \t\r\n]*(.*)$")
-      found = { id = norm(id or t.identifier), title = rest or str(t.caption.long), kind = "Table" }
+      found = { id = norm(id or t.identifier), title = rest or str(t.caption.long), kind = "Table", words = pandoc.utils.blocks_to_inlines(t.caption.long) }
     end
     return nil
   end })
   return found
 end
-local function shortened(block)
+local function shortened(block, told)
   local function cut(blocks)
     local first = blocks[1]
     if not first or not first.content then return nil end
@@ -913,10 +993,7 @@ local function shortened(block)
     end
     local all = sentences(words)
     if #all < 2 then return nil end
-    for i = 2, #all do
-      if i > 2 then mark:insert(pandoc.Space()) end
-      mark:extend(all[i])
-    end
+    mark:extend((trimmed(all, told and 2 or 1)))
     blocks[1] = pandoc.Plain(mark)
     return blocks
   end
@@ -926,15 +1003,17 @@ local function shortened(block)
   })[1]
 end
 local function remember(f)
-  floats[#floats + 1] = { id = f.identifier, title = f.caption_long and str(f.caption_long) or "", kind = f.type }
+  floats[#floats + 1] = { id = f.identifier, title = f.caption_long and str(f.caption_long) or "", kind = f.type, words = f.caption_long and f.caption_long.content }
   return nil
 end
 
 local function slides(part, out, seen)
   local paras, items, lists, notes = {}, {}, {}, pandoc.Blocks({})
   for i, b in ipairs(part.blocks) do
-    local k = kind(b)
-    if k == "text" then
+    local k, before = kind(b), i > 1 and kind(part.blocks[i - 1])
+    if k == "text" and (before == "float" or before == "cell") and str(b):match("^Notes?[.:]") then k = "remark" end
+    if k == "remark" then notes:insert(b)
+    elseif k == "text" then
       local p = { block = b, all = read(b) }
       local after = part.blocks[i + 1]
       p.leads = after and kind(after) == "list" and #p.all > 0 and p.all[#p.all].words or nil
@@ -950,7 +1029,7 @@ local function slides(part, out, seen)
     elseif k ~= "drop" then items[#items + 1] = { keep = b } end
   end
 
-  local shows, used = {}, {}
+  local shows, used, said_too = {}, {}, {}
   for _, it in ipairs(items) do
     if it.show then
       seen.n = seen.n + 1
@@ -975,7 +1054,20 @@ local function slides(part, out, seen)
         if one and #str(one) <= 130 then
           title = one
           f.told = true
-          if not quarto then it.show = shortened(it.show) end
+        end
+      end
+      if f and f.title ~= "" then
+        if not quarto then it.show = shortened(it.show, f.told) end
+        local words = f.words and pandoc.Inlines(f.words) or pandoc.Inlines(f.title)
+        local all = sentences(words)
+        local _, more = trimmed(all, f.told and #all > 1 and 2 or 1)
+        if more then
+          local whole = pandoc.Inlines({})
+          for n, s in ipairs(all) do
+            if n > 1 then whole:insert(pandoc.Space()) end
+            whole:extend(s)
+          end
+          said_too[#said_too + 1] = { block = it.show, words = pandoc.Para(whole) }
         end
       end
       shows[#shows + 1] = { block = it.show, title = title and headed(title), id = id, table_too = table_too or f and f.kind == "Table", from = from }
@@ -1031,7 +1123,10 @@ local function slides(part, out, seen)
 
   local only = #shows == 1 and #body > 0 and total <= (shows[1].table_too and 30 or 60)
   for _, b in ipairs(body) do if b.t ~= "Para" and b.t ~= "BulletList" then only = false end end
-  for _, s in ipairs(shows) do s.notes = talk_of(s) end
+  for _, s in ipairs(shows) do
+    s.notes = talk_of(s)
+    for _, x in ipairs(said_too) do if x.block == s.block then s.notes:insert(x.words) end end
+  end
   local lists_too = pandoc.Blocks({})
   for _, it in ipairs(items) do if it.list and count(it.list) > 40 then lists_too:insert(it.list) end end
   local rest = talk_of(nil)
@@ -1077,17 +1172,14 @@ local function slides(part, out, seen)
   end
 end
 
+local talking = false
 local function untold(f)
+  if not talking or not f.caption_long or not f.caption_long.content then return nil end
   for _, x in ipairs(floats) do
-    if x.told and x.id == f.identifier and f.caption_long and f.caption_long.content then
+    if x.id == f.identifier then
       local all = sentences(f.caption_long.content)
       if #all < 2 then return nil end
-      local left = pandoc.Inlines({})
-      for i = 2, #all do
-        if i > 2 then left:insert(pandoc.Space()) end
-        left:extend(all[i])
-      end
-      f.caption_long.content = left
+      f.caption_long.content = (trimmed(all, x.told and 2 or 1))
       return f
     end
   end
@@ -1095,6 +1187,7 @@ local function untold(f)
 end
 local function talk(doc)
   if not short(doc.meta) then return nil end
+  talking = true
   local least, tops = 9, 0
   for _, b in ipairs(doc.blocks) do if b.t == "Header" then least = math.min(least, b.level) end end
   for _, b in ipairs(doc.blocks) do if b.t == "Header" and b.level == least then tops = tops + 1 end end
@@ -1204,6 +1297,6 @@ local function cited(inlines)
   return touched and out or nil
 end
 if FORMAT:match("revealjs") and not quarto then return { { Inlines = cited }, { Pandoc = talk } } end
-if FORMAT:match("revealjs") then return { { Meta = deck }, { FloatRefTarget = remember }, { Pandoc = talk }, { FloatRefTarget = untold }, { FloatRefTarget = described } } end
-if quarto and quarto.doc.is_format("html") then return { { Meta = web }, { FloatRefTarget = described } } end
+if FORMAT:match("revealjs") then return { { Meta = deck }, { FloatRefTarget = remember }, { Pandoc = talk }, { FloatRefTarget = untold }, { FloatRefTarget = described }, { Figure = anchored } } end
+if quarto and quarto.doc.is_format("html") then return { { Meta = web }, { FloatRefTarget = described }, { Figure = anchored } } end
 return {}

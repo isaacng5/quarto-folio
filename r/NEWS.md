@@ -1,3 +1,13 @@
+# foliodown 1.4.1
+
+* In the PDF, a table taller than a page carries on to the next one. Before, its last rows could land on top of each other. A row stays in one piece unless it is very long.
+* In the PDF, a picture with a link target of its own, or inside a div, keeps its size. Before, it could disappear. Links to such pictures now work on the page and in slides too.
+* Figures and tables that you number by hand, such as "Table S5a: Sample", appear in the lists at the front of the PDF and the Word document, as they already did on the page.
+* When four or more authors share affiliations, each one is listed once, with small numbers after the names.
+* Slides: a long caption is cut to its first sentences and the rest goes into your speaker notes, so charts are bigger. Notes under a table go there too. A long list of references rolls up like any other slide, and a sentence that cites somebody else's work is never used as a headline.
+* Confidence intervals stay on one line where there is room.
+* In Word, a table of up to 24 rows stays on one page, and the word Contents is never left alone at the foot of a page.
+
 # foliodown 1.4.0
 
 * New: `folio_slides()` makes a talk. Next to the page or the PDF, it is a short version of your report with the full text in your speaker notes. On its own, it shows exactly what you write.
