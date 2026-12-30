@@ -578,8 +578,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   var main = document.getElementById('quarto-document-content');
   if (!main) return;
 
-  // Breakpoints, kept in step with folio.scss.
-  // Wide: both panels. Middle: one at a time. Narrow: panels open over the page.
   var WIDE = window.matchMedia('(min-width: 1180px)');
   var NARROW = window.matchMedia('(max-width: 899.98px)');
   var CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -608,7 +606,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   function label(b, text) { b.title = text; b.setAttribute('aria-label', text); }
   function shown(el) { return el.getClientRects().length > 0; }
 
-  // ---- Title block and bar ----
   var header = document.getElementById('title-block-header');
   if (header && !main.contains(header)) {
     header.classList.remove('page-columns', 'page-full', 'toc-left');
@@ -635,12 +632,10 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   prog.className = 'folio-progress';
   bar.appendChild(prog);
 
-  // In a website the bar sits under the site's own navigation instead of covering it.
   var site = document.getElementById('quarto-header');
   function fitSite() { if (site) root.style.setProperty('--folio-site', site.offsetHeight + 'px'); }
   if (site) { site.parentNode.insertBefore(bar, site.nextSibling); body.classList.add('folio-in-site'); fitSite(); }
   else {
-    // Newer versions of Quarto put a "skip to content" link first. Keep it first.
     var skip = document.querySelector('body > a.visually-hidden-focusable');
     body.insertBefore(bar, skip ? skip.nextSibling : body.firstChild);
   }
@@ -652,9 +647,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     bar.classList.toggle('is-scrolled', window.scrollY > 8);
   }
 
-  // ---- Keeping the reader's place while the text reflows ----
-  // The spot is whatever sits on a line about a third of the way down the
-  // screen, plus how far through that element the line falls.
   var LEAF = 'p, li, h1, h2, h3, h4, h5, h6, pre, tr, dt, dd, figcaption, caption, img, svg, canvas, iframe, .html-widget';
   var spot = null, holdId = 0, holding = false;
   function readingLine() { var o = offset(); return o + (window.innerHeight - o) * .3; }
@@ -696,7 +688,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     })();
   }
 
-  // ---- In-page links: contents, figures, cross references, footnotes ----
   function ease() { return CALM.matches ? 'instant' : 'smooth'; }
   function offset() { return Math.round(bar.getBoundingClientRect().bottom) + 16; }
   function find(hash) {
@@ -704,7 +695,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     if (!id || el) return el || null;
     try { return document.getElementById(decodeURIComponent(id)); } catch (e) { return null; }
   }
-  // Open whatever the target is folded inside: a tab, a callout or a details block.
   function reveal(el) {
     for (var p = el; p && p !== main; p = p.parentElement) {
       if (p.tagName === 'DETAILS') p.open = true;
@@ -725,7 +715,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     var to = (el.tagName === 'SECTION' && el.querySelector('h1, h2, h3, h4, h5, h6')) || el;
     window.scrollTo({ top: Math.max(0, window.scrollY + to.getBoundingClientRect().top - offset()), behavior: ease() });
     if (hash && hash !== location.hash) { try { history.pushState(null, '', hash); } catch (e) {} }
-    // Move keyboard focus too, as the browser would for an ordinary link.
     if (!to.matches('a[href], button, input, [tabindex]')) {
       to.tabIndex = -1;
       to.addEventListener('blur', function () { to.removeAttribute('tabindex'); }, { once: true });
@@ -753,12 +742,9 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   function land() { var el = find(location.hash); if (el && !shown(el)) goTo(el); }
   window.addEventListener('hashchange', land);
 
-  // ---- Contents ----
   var tocLinks = [], railLinks = [], tocPin = null, railPin = null;
   var toc = document.getElementById('TOC');
   if (toc) {
-    // Quarto tracks the current section by toggling the same classes on scroll.
-    // Without this class it stands down and folio is the only one doing it.
     toc.classList.remove('toc-active');
     toc.querySelectorAll('a[href^="#"]').forEach(function (a) {
       var el = find(a.getAttribute('href'));
@@ -787,15 +773,10 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     }
   }
 
-  // Quarto offers the other formats by the name of the tool that made them.
-  // To a reader the Typst one is simply the PDF.
   document.querySelectorAll('.quarto-alternate-formats a').forEach(function (a) {
     if (/\.pdf$/i.test(a.getAttribute('href')) && /typst/i.test(a.textContent)) a.lastChild.data = 'PDF';
   });
 
-  // ---- Tables ----
-  // Columns are counted by position, so a heading that spans two columns
-  // does not push the ones after it out of line.
   function spread(row) {
     var out = [];
     [].forEach.call(row.cells, function (x) {
@@ -837,13 +818,11 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     }
     if (scrollers.indexOf(box) < 0) scrollers.push(box);
   });
-  // Interactive tables are drawn later, so watch the boxes they will land in.
   main.querySelectorAll('.cell-output-display').forEach(function (box) {
     if (scrollers.indexOf(box) < 0 && box.querySelector('.html-widget')) scrollers.push(box);
   });
   function fade(box) {
     box.classList.toggle('folio-scroll-more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2);
-    // One too wide for the page can be reached with Tab and moved with the arrow keys.
     var wide = box.scrollWidth - box.clientWidth > 2;
     if (wide === box.hasAttribute('tabindex')) return;
     if (!wide) return ['tabindex', 'role', 'aria-label'].forEach(function (a) { box.removeAttribute(a); });
@@ -856,14 +835,11 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     box.addEventListener('scroll', function () { fade(box); }, { passive: true });
   });
 
-  // A picture without a description still needs a name for the link that opens it.
   main.querySelectorAll('a.lightbox').forEach(function (a) {
     var img = a.querySelector('img');
     if (!a.textContent.trim() && !(img && img.alt)) a.setAttribute('aria-label', 'Open picture');
   });
 
-  // ---- Figures and tables panel ----
-  // First sentence of a caption, without stopping at "vs." or "U.S.".
   var ABBR = /(?:\.[a-z]|(?:^|[\s(])(?:vs|cf|ca|al|approx|dr|mr|mrs|ms|prof|st))\.$/i;
   var ABBR_NO = /(?:^|[\s(])(?:no|nos|fig|figs|eq|eqs|vol|pp|p|ch|sec)\.$/i;
   function split(text) {
@@ -896,7 +872,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     var img = el.tagName === 'IMG' ? el : el.querySelector('img');
     var capEl = ownCaption(el), text = capEl ? capEl.textContent.trim() : '';
     var no = isTbl ? 'Table' : 'Figure';
-    // Quarto joins the label to its number with a fixed space in every language.
     var m = (capEl && /quarto-float-caption/.test(capEl.className) && text.match(/^([^\u00a0]{1,40}\u00a0[^\s:]*\d[a-z]?)(?:[^\w\s]?\s+([\s\S]*))?$/)) ||
       text.match(/^((?:Figure|Table|Fig\.?)\s*[\w.]*\d\w*)\s*[:.]\s*([\s\S]*)$/i);
     if (m) { no = m[1].replace(/\s+/g, ' '); text = m[2] || ''; }
@@ -907,7 +882,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   });
 
   var rail = null, railName = items.fig.length && items.tbl.length ? 'Figures and tables' : items.fig.length ? 'Figures' : 'Tables';
-  // Quarto leaves the right column out when a page has no contents list.
   if (!margin && main.parentElement.classList.contains('page-columns') && (items.fig.length || items.tbl.length)) {
     margin = document.createElement('div');
     margin.id = 'quarto-margin-sidebar';
@@ -961,7 +935,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     }
   }
 
-  // ---- Highlighting where the reader is ----
   function keepInView(a) {
     for (var p = a.parentElement; p && p !== body; p = p.parentElement) {
       if (p.scrollHeight <= p.clientHeight + 1 || getComputedStyle(p).overflowY === 'visible') continue;
@@ -982,8 +955,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   function unpin() { tocPin = railPin = null; }
   function spy() {
     var h = window.innerHeight, max = root.scrollHeight - h, left = max - window.scrollY, span = Math.min(h, max);
-    // The last headings can never reach the top of the screen, so over the
-    // final stretch the line slides down the page to meet them, slowly at first.
     var slide = span > 0 && left < span ? Math.pow(1 - left / span, 2) : 0;
     var top = offset() + 120, line = top + (h - top) * slide, now = tocPin;
     if (!now) tocLinks.forEach(function (l) {
@@ -998,7 +969,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     });
   }
 
-  // ---- Colours ----
   var modes = ['light', 'dark', 'paper'];
   var names = { light: 'Light', dark: 'Dark', paper: 'Paper' };
   var modeBtn = btn('mode', ICON.light, 'Light mode');
@@ -1015,7 +985,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     setMode(modes[(modes.indexOf(root.dataset.mode) + 1) % modes.length], true);
   });
 
-  // ---- Showing and hiding the panels ----
   var tocOnRight = !!(toc && margin && margin.contains(toc));
   var rightUsed = !!margin && (!!rail || margin.textContent.trim() !== '');
   var rightName = tocOnRight ? (rail ? 'contents, ' + railName.toLowerCase() : 'contents') : rail ? railName.toLowerCase() : 'side panel';
@@ -1033,8 +1002,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     b.setAttribute('aria-expanded', on ? 'false' : 'true');
     label(b, (on ? 'Show ' : 'Hide ') + (side === 'left' ? 'contents' : rightName));
   }
-  // What is open depends only on the width and the reader's saved choice, so
-  // a window that shrinks and grows again ends up where it started.
   var tier = '';
   function arrange() {
     var t = WIDE.matches ? 'wide' : NARROW.matches ? 'narrow' : 'middle';
@@ -1051,7 +1018,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     if (show && tier !== 'wide') setHide(side === 'left' ? 'right' : 'left', true);
     setHide(side, !show);
     if (tier === 'wide') store('folio-hide-' + side, show ? '0' : '1');
-    // Interactive charts only redraw at their new width when told the window changed.
     clearTimeout(nudge);
     nudge = setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 450);
   }
@@ -1071,8 +1037,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     if (!e.composedPath().some(function (x) { return x === bar || x === leftPanel || x === margin; })) closeDrawer();
   });
 
-  // When a margin note needs the space, Quarto folds the panel into a small
-  // menu and names it after the contents. Give it the right name.
   if (rail && !tocOnRight && 'MutationObserver' in window) {
     new MutationObserver(function () {
       var t = document.querySelector('#quarto-toc-toggle .quarto-sidebar-toggle-title');
@@ -1082,7 +1046,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     }).observe(margin.parentElement, { childList: true });
   }
 
-  // ---- Scrolling and resizing ----
   body.classList.add('folio-no-anim');
   arrange();
   requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.remove('folio-no-anim'); }); });
@@ -1090,8 +1053,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   var queued = false, held = null, settle, lastW = root.clientWidth;
   function refresh() {
     progress(); spy();
-    // The width can change a moment before the resize event says so. Noting the
-    // reader's place in that gap would save the wrong one, so catch up first.
     if (root.clientWidth !== lastW) reflow();
     else if (!holding && !held) spot = findSpot();
   }
@@ -1100,7 +1061,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
     queued = true;
     requestAnimationFrame(function () { queued = false; refresh(); });
   }, { passive: true });
-  // The reader's own scrolling always wins over holding their place.
   ['wheel', 'touchmove', 'keydown'].forEach(function (type) {
     window.addEventListener(type, function () { release(); unpin(); }, { passive: true });
   });
@@ -1123,7 +1083,6 @@ Chambers, John M., William S. Cleveland, Beat Kleiner, and Paul A. Tukey. 1983. 
   }
   window.addEventListener('resize', function () {
     progress();
-    // Phones fire this when the address bar slides away. Only width moves the text.
     if (root.clientWidth !== lastW) reflow();
   });
   if ('ResizeObserver' in window) {
