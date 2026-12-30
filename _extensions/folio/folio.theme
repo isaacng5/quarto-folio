@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "copyright": [
+      "SPDX-FileCopyrightText: 2020 GitHub Inc.",
+      "SPDX-FileCopyrightText: 2020 Waqar Ahmed <waqar.17a@gmail.com>"
+    ],
+    "license": "SPDX-License-Identifier: MIT",
+    "name": "GitHub Light",
+    "revision": 2
+  },
+  "text-styles": {
+    "Alert": {
+      "bold": true,
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "Annotation": {
+      "selected-text-color": "#636c76",
+      "text-color": "#636c76"
+    },
+    "Attribute": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "BaseN": {
+      "selected-text-color": "#005cc5",
+      "text-color": "#005cc5"
+    },
+    "BuiltIn": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "Char": {
+      "selected-text-color": "#032f62",
+      "text-color": "#032f62"
+    },
+    "Comment": {
+      "selected-text-color": "#636c76",
+      "text-color": "#636c76"
+    },
+    "CommentVar": {
+      "selected-text-color": "#636c76",
+      "text-color": "#636c76"
+    },
+    "Constant": {
+      "selected-text-color": "#005cc5",
+      "text-color": "#005cc5"
+    },
+    "ControlFlow": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "DataType": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "DecVal": {
+      "selected-text-color": "#005cc5",
+      "text-color": "#005cc5"
+    },
+    "Documentation": {
+      "selected-text-color": "#636c76",
+      "text-color": "#636c76"
+    },
+    "Error": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e",
+      "underline": true
+    },
+    "Extension": {
+      "bold": true,
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "Float": {
+      "selected-text-color": "#005cc5",
+      "text-color": "#005cc5"
+    },
+    "Function": {
+      "selected-text-color": "#6f42c1",
+      "text-color": "#6f42c1"
+    },
+    "Import": {
+      "selected-text-color": "#032f62",
+      "text-color": "#032f62"
+    },
+    "Information": {
+      "selected-text-color": "#636c76",
+      "text-color": "#636c76"
+    },
+    "Keyword": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "Normal": {
+      "selected-text-color": "#24292e",
+      "text-color": "#24292e"
+    },
+    "Operator": {
+      "selected-text-color": "#24292e",
+      "text-color": "#24292e"
+    },
+    "Others": {
+      "selected-text-color": "#6f42c1",
+      "text-color": "#6f42c1"
+    },
+    "Preprocessor": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    },
+    "RegionMarker": {
+      "selected-text-color": "#636c76",
+      "text-color": "#636c76"
+    },
+    "SpecialChar": {
+      "selected-text-color": "#005cc5",
+      "text-color": "#005cc5"
+    },
+    "SpecialString": {
+      "selected-text-color": "#032f62",
+      "text-color": "#032f62"
+    },
+    "String": {
+      "selected-text-color": "#032f62",
+      "text-color": "#032f62"
+    },
+    "Variable": {
+      "selected-text-color": "#b34700",
+      "text-color": "#b34700"
+    },
+    "VerbatimString": {
+      "selected-text-color": "#032f62",
+      "text-color": "#032f62"
+    },
+    "Warning": {
+      "selected-text-color": "#cf222e",
+      "text-color": "#cf222e"
+    }
+  },
+  "editor-colors": {
+    "BackgroundColor": "#ffffff",
+    "BracketMatching": "#bef5cb",
+    "CodeFolding": "#f6f8fa",
+    "CurrentLine": "#f6f8fa",
+    "CurrentLineNumber": "#24292e",
+    "IconBorder": "#ffffff",
+    "IndentationLine": "#d7dbe0",
+    "LineNumbers": "#c7c2bc",
+    "MarkBookmark": "#8be9fd",
+    "MarkBreakpointActive": "#cf222e",
+    "MarkBreakpointDisabled": "#bd93f9",
+    "MarkBreakpointReached": "#f1fa8c",
+    "MarkError": "#b31d28",
+    "MarkExecution": "#44475a",
+    "MarkWarning": "#b34700",
+    "ModifiedLines": "#cf222e",
+    "ReplaceHighlight": "#50fa7b",
+    "SavedLines": "#28a745",
+    "SearchHighlight": "#ffea7f",
+    "Separator": "#e1e4e8",
+    "SpellChecking": "#cf222e",
+    "TabMarker": "#d1d5da",
+    "TemplateBackground": "#23241e",
+    "TemplateFocusedPlaceholder": "#22231d",
+    "TemplatePlaceholder": "#22231d",
+    "TemplateReadOnlyPlaceholder": "#262721",
+    "TextSelection": "#dee6fc",
+    "WordWrapMarker": "#e1e4e8"
+  }
+}

@@ -1,34 +1,34 @@
 /* quarto syntax highlight colors */
 :root {
-  --quarto-hl-al-color: #ff5555;
-  --quarto-hl-an-color: #6a737d;
-  --quarto-hl-at-color: #d73a49;
+  --quarto-hl-al-color: #cf222e;
+  --quarto-hl-an-color: #636c76;
+  --quarto-hl-at-color: #cf222e;
   --quarto-hl-bn-color: #005cc5;
-  --quarto-hl-bu-color: #d73a49;
+  --quarto-hl-bu-color: #cf222e;
   --quarto-hl-ch-color: #032f62;
-  --quarto-hl-co-color: #6a737d;
-  --quarto-hl-cv-color: #6a737d;
+  --quarto-hl-co-color: #636c76;
+  --quarto-hl-cv-color: #636c76;
   --quarto-hl-cn-color: #005cc5;
-  --quarto-hl-cf-color: #d73a49;
-  --quarto-hl-dt-color: #d73a49;
+  --quarto-hl-cf-color: #cf222e;
+  --quarto-hl-dt-color: #cf222e;
   --quarto-hl-dv-color: #005cc5;
-  --quarto-hl-do-color: #6a737d;
-  --quarto-hl-er-color: #ff5555;
-  --quarto-hl-ex-color: #d73a49;
+  --quarto-hl-do-color: #636c76;
+  --quarto-hl-er-color: #cf222e;
+  --quarto-hl-ex-color: #cf222e;
   --quarto-hl-fl-color: #005cc5;
   --quarto-hl-fu-color: #6f42c1;
   --quarto-hl-im-color: #032f62;
-  --quarto-hl-in-color: #6a737d;
-  --quarto-hl-kw-color: #d73a49;
+  --quarto-hl-in-color: #636c76;
+  --quarto-hl-kw-color: #cf222e;
   --quarto-hl-op-color: #24292e;
-  --quarto-hl-pp-color: #d73a49;
-  --quarto-hl-re-color: #6a737d;
+  --quarto-hl-pp-color: #cf222e;
+  --quarto-hl-re-color: #636c76;
   --quarto-hl-sc-color: #005cc5;
   --quarto-hl-ss-color: #032f62;
   --quarto-hl-st-color: #032f62;
-  --quarto-hl-va-color: #e36209;
+  --quarto-hl-va-color: #b34700;
   --quarto-hl-vs-color: #032f62;
-  --quarto-hl-wa-color: #ff5555;
+  --quarto-hl-wa-color: #cf222e;
 }
 
 /* other quarto variables */
@@ -38,15 +38,15 @@
 
 code span.al {
   font-weight: bold;
-  color: #ff5555;
+  color: #cf222e;
 }
 
 code span.an {
-  color: #6a737d;
+  color: #636c76;
 }
 
 code span.at {
-  color: #d73a49;
+  color: #cf222e;
 }
 
 code span.bn {
@@ -54,7 +54,7 @@ code span.bn {
 }
 
 code span.bu {
-  color: #d73a49;
+  color: #cf222e;
 }
 
 code span.ch {
@@ -62,11 +62,11 @@ code span.ch {
 }
 
 code span.co {
-  color: #6a737d;
+  color: #636c76;
 }
 
 code span.cv {
-  color: #6a737d;
+  color: #636c76;
 }
 
 code span.cn {
@@ -74,11 +74,11 @@ code span.cn {
 }
 
 code span.cf {
-  color: #d73a49;
+  color: #cf222e;
 }
 
 code span.dt {
-  color: #d73a49;
+  color: #cf222e;
 }
 
 code span.dv {
@@ -86,17 +86,17 @@ code span.dv {
 }
 
 code span.do {
-  color: #6a737d;
+  color: #636c76;
 }
 
 code span.er {
-  color: #ff5555;
+  color: #cf222e;
   text-decoration: underline;
 }
 
 code span.ex {
   font-weight: bold;
-  color: #d73a49;
+  color: #cf222e;
 }
 
 code span.fl {
@@ -112,11 +112,11 @@ code span.im {
 }
 
 code span.in {
-  color: #6a737d;
+  color: #636c76;
 }
 
 code span.kw {
-  color: #d73a49;
+  color: #cf222e;
 }
 
 pre > code.sourceCode > span {
@@ -141,11 +141,11 @@ code span.op {
 }
 
 code span.pp {
-  color: #d73a49;
+  color: #cf222e;
 }
 
 code span.re {
-  color: #6a737d;
+  color: #636c76;
 }
 
 code span.sc {
@@ -161,7 +161,7 @@ code span.st {
 }
 
 code span.va {
-  color: #e36209;
+  color: #b34700;
 }
 
 code span.vs {
@@ -169,11 +169,11 @@ code span.vs {
 }
 
 code span.wa {
-  color: #ff5555;
+  color: #cf222e;
 }
 
 .prevent-inlining {
   content: "</";
 }
 
-/*# sourceMappingURL=b1145201d632bdccf297ca2883d509fb.css.map */
+/*# sourceMappingURL=604f4ffdc5219d63fbd752bbbeee2836.css.map */

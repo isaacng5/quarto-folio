@@ -133,11 +133,13 @@ html { scroll-padding-top: calc(var(--folio-top) + 16px); }
 }
 .quarto-title-meta-heading {
   font-family: var(--bs-body-font-family); font-style: normal; font-size: 12.5px; font-weight: 600;
-  color: var(--folio-muted); text-transform: none !important; letter-spacing: 0 !important; opacity: 1;
+  color: var(--folio-muted); text-transform: none !important; letter-spacing: 0 !important; opacity: 1 !important;
 }
 .quarto-title-meta-contents p, .quarto-title-meta-contents { color: var(--folio-muted); }
 .quarto-categories .quarto-category { display: inline-flex; align-items: center; line-height: 1.2; }
 main.content h3 { color: var(--folio-accent); }
+/* Quarto fades these, which leaves their numbers too pale to read. */
+main.content :is(h3, h4, h5, h6) { opacity: 1; }
 main.content li::marker { color: var(--folio-accent); }
 main.content a:where(:not(.btn)) {
   color: var(--folio-ink); text-decoration: underline; text-decoration-color: var(--folio-accent-2);
@@ -404,6 +406,7 @@ dl.code-annotation-container-grid dt, code.sourceCode a.code-annotation-anchor {
 
 main.content :is(.cell-output-display, .kable-table, .folio-scroll) { overflow-x: auto; scrollbar-width: none; }
 main.content :is(.cell-output-display, .kable-table, .folio-scroll)::-webkit-scrollbar { display: none; }
+main.content :is(.cell-output-display, .kable-table, .folio-scroll):focus-visible { outline: 2px solid var(--folio-accent-2); outline-offset: -2px; border-radius: 6px; }
 main.content .folio-scroll-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 @media (max-width: 760px) {
   main.content table.table > :not(caption) > * > * { padding: 9px 8px; }

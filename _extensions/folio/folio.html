@@ -269,9 +269,23 @@
   });
   function fade(box) {
     box.classList.toggle('folio-scroll-more', box.scrollWidth - box.clientWidth - box.scrollLeft > 2);
+    // One too wide for the page can be reached with Tab and moved with the arrow keys.
+    var wide = box.scrollWidth - box.clientWidth > 2;
+    if (wide === box.hasAttribute('tabindex')) return;
+    if (!wide) return ['tabindex', 'role', 'aria-label'].forEach(function (a) { box.removeAttribute(a); });
+    var cap = box.closest('figure') && box.closest('figure').querySelector('figcaption') || box.querySelector('caption');
+    box.setAttribute('tabindex', '0');
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', cap && cap.textContent.trim() || 'Table');
   }
   scrollers.forEach(function (box) {
     box.addEventListener('scroll', function () { fade(box); }, { passive: true });
+  });
+
+  // A picture without a description still needs a name for the link that opens it.
+  main.querySelectorAll('a.lightbox').forEach(function (a) {
+    var img = a.querySelector('img');
+    if (!a.textContent.trim() && !(img && img.alt)) a.setAttribute('aria-label', 'Open picture');
   });
 
   // ---- Figures and tables panel ----
