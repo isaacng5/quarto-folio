@@ -22,12 +22,13 @@ find_typst <- function() {
 }
 
 typst_version <- function(t) {
+  # Some versions of Quarto print this as if it were an error message, so read both.
   said <- tryCatch(
-    suppressWarnings(system2(t$cmd, c(t$first, "--version"), stdout = TRUE, stderr = FALSE)),
+    suppressWarnings(system2(t$cmd, c(t$first, "--version"), stdout = TRUE, stderr = TRUE)),
     error = function(e) character()
   )
-  found <- regmatches(said, regexpr("[0-9]+[.][0-9]+[.][0-9]+", said))
-  if (length(found)) package_version(found[1])
+  found <- regmatches(said, regexpr("typst [0-9]+[.][0-9]+[.][0-9]+", said))
+  if (length(found)) package_version(sub("typst ", "", found[1]))
 }
 
 typst <- function(input, output, verbose = FALSE) {

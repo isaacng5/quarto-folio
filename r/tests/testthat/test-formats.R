@@ -175,6 +175,18 @@ test_that("tables drawn in HTML reach the PDF", {
   expect_no_match(typ, "#tab:", fixed = TRUE)
 })
 
+test_that("Typst is found whichever way Quarto prints its version", {
+  skip_on_os("windows")
+  fake <- tempfile("quarto")
+  for (to in c("", " >&2")) {
+    writeLines(c("#!/bin/sh", paste0("echo 'typst 0.11.0 (2bf9f95d)'", to)), fake)
+    Sys.chmod(fake, "755")
+    expect_equal(typst_version(list(cmd = fake, first = "typst")), package_version("0.11.0"))
+  }
+  writeLines(c("#!/bin/sh", "echo 'needs system 10.15.7' >&2", "exit 1"), fake)
+  expect_null(typst_version(list(cmd = fake, first = "typst")))
+})
+
 test_that("sizes for the PDF are ones Typst understands", {
   expect_equal(unit("0.8\\linewidth"), "80%")
   expect_equal(unit("\\textwidth"), "100%")
