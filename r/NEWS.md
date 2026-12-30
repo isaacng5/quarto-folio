@@ -1,3 +1,8 @@
+# foliodown 1.3.4
+
+* On phones and tablets, a page with no figures or tables no longer has an empty white panel over the text.
+* Long code in the list of contents breaks without gaining a hyphen.
+
 # foliodown 1.3.3
 
 * Very long words, web addresses, code and equations stay inside the page and the PDF. Before, they could run off the edge.

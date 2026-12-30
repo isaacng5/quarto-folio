@@ -290,6 +290,7 @@ body.folio-hide-left #quarto-lefttoc-toggle, body.folio-hide-right #quarto-toc-t
     overflow-y: auto; overscroll-behavior: contain;
     background: var(--folio-bg); box-shadow: 0 24px 60px rgba(0, 0, 0, .22);
   }
+  body.folio-no-right #quarto-content #quarto-margin-sidebar, body.folio-no-left #quarto-content #quarto-sidebar-toc-left { display: none !important; }
   #quarto-content #quarto-sidebar-toc-left { left: 0; right: auto; }
   #quarto-content #quarto-margin-sidebar { right: 0; left: auto; }
   body.folio-hide-left #quarto-sidebar-toc-left, body.folio-hide-right #quarto-margin-sidebar { box-shadow: none; }
