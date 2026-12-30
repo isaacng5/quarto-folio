@@ -1,11 +1,4 @@
 #!/bin/bash
-# Brings the R package in step with the Quarto extension. Run it after changing
-# anything in _extensions/folio, from anywhere:
-#
-#   bash r/tools/update.sh
-#
-# Everything it writes is listed in inst/folio/SOURCE. Those files are never
-# edited by hand. The rest of inst/folio belongs to the package.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 ext=$(cd "$here/../_extensions/folio" && pwd)
@@ -13,7 +6,6 @@ out=$here/inst/folio
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Quarto turns folio.scss into plain CSS, so let it, and take the result.
 mkdir -p "$work/_extensions" && cp -R "$ext" "$work/_extensions/"
 printf -- '---\ntitle: x\nformat: folio-html\n---\n\n## A\n\n```r\nx <- 1\n```\n\n![a](a.png)\n' > "$work/x.qmd"
 printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > "$work/a.png"

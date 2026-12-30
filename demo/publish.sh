@@ -1,7 +1,4 @@
 #!/bin/bash
-# Publishes template.qmd as the live demo, with the PDF it links to and the
-# preview card that appears when someone shares the link. Works from a fresh
-# copy of main.
 set -euo pipefail
 url=https://isaacng5.github.io/quarto-folio
 cd "$(mktemp -d)"
@@ -22,10 +19,8 @@ cat > head.html <<HTML
 HTML
 echo 'include-in-header: head.html' > demo.yml
 
-# The PDF first and on its own, since the tags above are only for the page.
 quarto render template.qmd --to folio-typst
 quarto render template.qmd --to folio-html --metadata-file demo.yml
-# Everything in this folder is published too. The PDF gets a better name there.
 cp screenshots/folio-card.jpg template_files/card.jpg
 cp template.pdf template_files/folio.pdf
 perl -pi -e 's|href="template\.pdf"|href="template_files/folio.pdf"|g' template.html

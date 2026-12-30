@@ -1,6 +1,4 @@
 <script>
-// The parts of the page Quarto would otherwise look after: copying code, opening
-// pictures full size, and styling tables that other packages drew.
 (function () {
   var main = document.getElementById('quarto-document-content');
   if (!main) return;
@@ -35,8 +33,6 @@
     if (!t.closest('.html-widget')) t.className = 'table table-sm small';
   });
 
-  // Every captioned figure opens full size. The picture itself may be packed
-  // inside the page, so the link takes its address from there.
   if (typeof GLightbox === 'undefined') return;
   var pictures = [].filter.call(main.querySelectorAll('figure.quarto-float-fig img, .folio-picture img'), function (img) {
     return !img.closest('a, .html-widget, .callout-icon-container');

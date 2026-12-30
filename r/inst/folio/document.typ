@@ -1,5 +1,3 @@
-$-- The frame around the PDF. The look itself is in typst-template.typ, which is
-$-- shared with the Quarto version.
 $if(highlighting-definitions)$
 $highlighting-definitions$
 $endif$

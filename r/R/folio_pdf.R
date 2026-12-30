@@ -1,5 +1,3 @@
-#' The same look as a PDF. Documented in man/folio_pdf.Rd.
-#' @noRd
 folio_pdf <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Contents",
                       number_sections = FALSE, paper = "a4", fig_width = 7.5, fig_height = 4,
                       fig_caption = TRUE, dev = "png", df_print = "kable", keep_typ = FALSE,
@@ -28,9 +26,7 @@ folio_pdf <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Conte
       ext = ".pdf", lua_filters = c(asset("foliodown.lua"), asset("folio.lua")),
       convert_fun = function(input, to, from, output, citeproc, options, verbose, ...) {
         typ <- sub("[.]pdf$", ".typ", output)
-        # Without this, pandoc before 3.8 leaves the citations for Typst to look up.
         rmarkdown::pandoc_convert(input, "typst-citations", from, typ, citeproc, options, verbose)
-        # Paths are taken from the folder the document is in.
         old <- setwd(dirname(normalizePath(input[1])))
         on.exit(setwd(old), add = TRUE)
         typst(typ, output, verbose)

@@ -5,7 +5,6 @@ knit <- function(format, file = "doc.Rmd") {
   out <- rmarkdown::render(file.path(dir, file), format, quiet = TRUE)
   if (grepl("html$", out)) paste(readLines(out, warn = FALSE, encoding = "UTF-8"), collapse = "\n") else out
 }
-# The body of the page, without the scripts and styles around it.
 main <- function(html) {
   from <- regexpr("<main ", html, fixed = TRUE)
   to <- regexpr("</main>", html, fixed = TRUE)

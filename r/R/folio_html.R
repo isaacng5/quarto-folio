@@ -1,5 +1,3 @@
-#' A folio web page. Documented in man/folio_html.Rd.
-#' @noRd
 folio_html <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Contents",
                        number_sections = FALSE, code_folding = c("none", "show", "hide"),
                        fig_width = 7.5, fig_height = 4.5, fig_caption = TRUE, dev = "png",
@@ -14,8 +12,6 @@ folio_html <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Cont
     meta("folio-code", code_folding),
     meta("folio-number", if (isTRUE(number_sections)) "true" else "false"),
     if (toc) rmarkdown::pandoc_variable_arg("toc-title", toc_title),
-    # The page fetches this itself, and only when it has maths to show. Left to
-    # R Markdown, the whole of MathJax would be packed into every document.
     if (!is.null(mathjax)) c("--mathjax", rmarkdown::pandoc_variable_arg("mathjax-url", mathjax))
   )
   base <- rmarkdown::html_document(
@@ -29,7 +25,6 @@ folio_html <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Cont
   rmarkdown::output_format(
     knitr = chunks(dpi = 96, fig.retina = 2),
     pandoc = rmarkdown::pandoc_options(
-      # The older html4, which R Markdown picks by itself, has no figures or sections.
       to = "html5", from = base$pandoc$from, lua_filters = asset("foliodown.lua")
     ),
     pre_processor = function(metadata, input_file, ...) {
@@ -40,7 +35,6 @@ folio_html <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Cont
   )
 }
 
-# The stylesheet and the two scripts it leans on, and the font for the author line.
 look <- function() {
   list(
     htmltools::htmlDependency(

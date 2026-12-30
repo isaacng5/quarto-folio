@@ -1,4 +1,3 @@
-// folio's look for PDF, drawn by Typst. The colours are the ones in folio.scss.
 #let folio-mode = "$if(folio-mode)$$folio-mode$$else$light$endif$"
 #let folio = (
   light: (
@@ -27,11 +26,8 @@
 #let folio-display = "Folio Display"
 #let folio-mono = "DejaVu Sans Mono"
 #let folio-old = sys.version < version(0, 12)
-// The serif that ships inside Typst, under the name each version knows it by.
 #let folio-serif = if folio-old { "Linux Libertine" } else { "Libertinus Serif" }
 
-// ---- Small tools ----
-// A margin as a plain length. Typst may keep it as a share of the page plus a length.
 #let folio-length(x) = if type(x) == length { x.to-absolute() } else if x == auto { 25mm } else { x.length.to-absolute() }
 #let folio-string(it) = {
   if type(it) == str { it } else if type(it) != content { "" }
@@ -43,7 +39,6 @@
   else if it.has("child") { folio-string(it.child) }
   else { "" }
 }
-// Every element of one kind inside some content, in order.
 #let folio-find(it, kind) = {
   if type(it) == array { it.map(x => folio-find(x, kind)).flatten() }
   else if type(it) != content { () }
@@ -56,7 +51,6 @@
   calc.max(0, ..told, ..counted)
 }
 #let folio-empty(it) = folio-string(it).trim() == "" and (image, figure, table, math.equation, raw).all(k => folio-find(it, k) == ())
-// First sentence of a caption, without stopping at "vs." or "U.S.".
 #let folio-first(words) = {
   let words = words.replace(regex("\s+"), " ").trim()
   for m in words.matches(regex("[.!?][\"'”’)\]]*\s+|[。！？]")) {
@@ -70,7 +64,6 @@
   }
   words.trim(regex("[.。]"), at: end)
 }
-// Breaks a title into lines of about the same length.
 #let folio-balance(body) = layout(room => {
   let tall(w) = measure(block(width: w, body)).height
   let (goal, low, high) = (tall(room.width), room.width * .4, room.width)
@@ -81,14 +74,11 @@
   block(width: high, body)
 })
 
-// ---- Pieces the filter and Quarto call ----
 #let horizontalrule = block(above: 1.7em, below: 1.7em, line(length: 100%, stroke: .6pt + folio.line))
 #let blockquote(body) = block(
   width: 100%, stroke: (left: 2pt + folio.line), inset: (left: 11pt, y: 2pt), text(fill: folio.muted, body),
 )
 #let folio-th(body) = text(weight: 700, fill: folio.accent, body)
-// Every plain table, with how many rows it has and how wide it needs to be, in
-// ems. One too wide for the page gets smaller text until its longest words fit.
 #let folio-table(rows, need, body) = {
   [#metadata((folio-rows: rows))]
   if need < 25 { body } else {
@@ -99,12 +89,11 @@
     })
   }
 }
-// A table with a caption but no label, which Quarto would print without it.
 #let folio-bare(caption, body) = block(above: 1.7em, below: 2em, breakable: folio-rows(body) > 24, {
   block(below: .95em, text(size: .9em, fill: folio.muted, caption))
   body
 })
-#let folio-stick = if folio-old { (:) } else { (sticky: true) } // stays with what follows
+#let folio-stick = if folio-old { (:) } else { (sticky: true) }
 #let folio-tab(body) = block(above: 1.6em, below: 1em, width: 100%, stroke: (bottom: .6pt + folio.line), ..folio-stick, block(
   inset: (x: 8pt, y: 5pt), stroke: (top: .6pt + folio.line, x: .6pt + folio.line), radius: (top: 3pt), text(size: .92em, weight: 600, body),
 ))
@@ -112,13 +101,10 @@
   width: .82em, height: .82em, baseline: .08em, radius: .18em, stroke: .6pt + folio.muted,
   if done { align(center + horizon, text(size: .72em, weight: 700, fill: folio.accent)[✓]) },
 ) + h(.12em)
-// Holds a heading to the text after it. Only needed before Typst 0.12.
 #let folio-together(above, body) = block(above: above, breakable: false, body)
 #let folio-code(words) = box(
   fill: folio.bg-2, inset: (x: .28em), outset: (y: .26em), radius: .22em, text(fill: folio.code, raw(words)),
 )
-// Newer versions of Quarto colour code themselves and call Skylighting. Older
-// ones leave it to Typst, which gets the same box further down.
 #let folio-box = (width: 100%, fill: folio.panel, stroke: .6pt + folio.line, radius: 4pt, inset: (x: 9pt, y: 8pt))
 #let Skylighting(fill: none, number: false, start: 1, rows) = block(..folio-box, {
   for (i, row) in rows.enumerate() {
@@ -127,7 +113,6 @@
     if i + 1 < rows.len() { linebreak() }
   }
 })
-// What code prints. No box, as on the page.
 #let folio-output(words) = {
   show raw.where(block: true): set block(fill: none, stroke: none, inset: 0pt)
   raw(block: true, words)
@@ -144,19 +129,11 @@ $if(folio-dark)$
 #let VariableTok = folio-tok.with(rgb("#FFB27A"))
 $endif$
 
-// ---- Figures ----
-// Quarto wraps a numbered callout in a figure too.
 #let folio-boxed(it) = type(it.kind) == str and it.kind.starts-with("quarto-callout-")
-// A figure moves to the nearest top or bottom of a page, so the text closes up
-// instead of leaving a hole. Not inside a callout, and never above the title:
-// while the first page has room, the first one stays where it is and any others
-// go to the foot. One taller than a page has to break.
 #let folio-still = state("folio-still", 0)
 #let folio-nth = counter("folio-figure")
 #let folio-float(cols, it) = {
   folio-nth.step()
-  // Marks where the text has got to. The figure's own place would not do: it
-  // changes with the answer, and Typst would go round in circles.
   place([#metadata(none)<folio-spot>])
   context {
     let (n, spots) = (folio-nth.get().first(), query(<folio-spot>))
@@ -173,7 +150,6 @@ $endif$
   }
 }
 
-// ---- Callouts ----
 #let folio-callout(title, body, icon, colour) = layout(room => {
   let box-of(breakable, sticky) = block(
     width: 100%, radius: 3pt, clip: true, breakable: breakable, stroke: (left: 3pt + colour, rest: .6pt + folio.line), {
@@ -188,12 +164,9 @@ $endif$
       folio-still.update(n => n - 1)
     },
   )
-  // A short one stays in one piece. A long one may run on to the next page.
   let short = measure(block(width: room.width, box-of(true, (:)))).height < 260pt
   box-of(not short, if short { (:) } else { folio-stick })
 })
-// The parts travel along with the callout, so that one with a number can be
-// drawn again with the number in its title.
 #let callout(body: [], title: [], background_color: none, icon: none, icon_color: black, ..more) = [
   #metadata((title: title, body: body, icon: icon, colour: icon_color))
   #folio-callout(title, body, icon, icon_color)
@@ -208,7 +181,6 @@ $endif$
   align(left, folio-callout(title, parts.body, parts.icon, parts.colour))
 }
 
-// ---- Contents, figures and tables: the page's two side panels ----
 #let folio-contents(depth) = {
   for it in query(heading.where(outlined: true)).filter(it => it.level <= depth) {
     let top = it.level == 1
@@ -223,7 +195,6 @@ $endif$
     ))
   }
 }
-// Everything with a caption. The parts of a joined figure are not outlined.
 #let folio-floats() = {
   let (fig, tbl) = ((), ())
   for f in query(figure.where(outlined: true)) {
@@ -253,7 +224,6 @@ $endif$
   }
 }
 
-// ---- The page ----
 #let folio-page(
   title: none, subtitle: none, authors: (), date: none, modified: none, categories: (), keywords: (), abstract: none,
   labels: (:), lang: "en", region: none, paper: "a4", margin: (:), font: none, fontsize: 10pt,
@@ -262,15 +232,12 @@ $endif$
   let c = folio
   let body-font = if font == none { folio-text } else { font }
   let display = if font == none { folio-display } else { font }
-  // Margins the author gives win, whichever way they are written.
   let given = if margin == none { (:) } else { margin }
   let edge = (x: 25mm, y: 25mm) + given
-  // en-GB is a language and a region.
   let (lang, ..rest) = lang.split("-")
   let region = if region == none { rest.find(r => r.len() == 2) } else { region }
 
   set document(title: folio-string(title), author: authors.map(a => folio-string(a.name)), keywords: keywords.map(folio-string))
-  // Nothing but the page number, small and at the foot.
   set page(paper: paper, fill: c.bg, columns: 1, numbering: "1", header: [], footer: context align(center,
     text(size: 8pt, fill: c.muted, number-width: "tabular", counter(page).display("1"))))
   set page(margin: edge) if margin != none
@@ -285,7 +252,6 @@ $endif$
   show raw.where(block: true): set text(size: .98em)
   show raw.where(block: true): set par(leading: .62em)
 
-  // ---- Title ----
   if title != none {
     block(width: 100%, fill: c.banner, radius: 9.5pt, inset: (x: 23pt, top: 25pt, bottom: 23pt), below: 17pt, {
       set text(fill: c.banner-ink)
@@ -337,8 +303,6 @@ $endif$
     }
   }
 
-  // ---- Text ----
-  // Quarto's own pattern ends in a letter. The page counts 1.1.1.
   set heading(numbering: if section-numbering == "1.1.a" { "1.1.1" } else { section-numbering })
   show heading: set text(font: display, weight: 600, fill: c.accent, hyphenate: false, tracking: -.008em)
   show heading: set par(leading: .4em)
@@ -354,7 +318,6 @@ $endif$
   set enum(indent: 9pt, body-indent: 7pt, numbering: (..n) => text(fill: c.accent, numbering("1.", ..n)))
   show quote.where(block: true): it => blockquote(it.body)
   show raw.where(block: true): set block(..folio-box)
-  // Typst only colours code for a light page, so on a dark one it stays plain.
   show raw.where(block: true): it => if folio-mode == "dark" and it.lang != none { raw(it.text, block: true) } else { it }
   show <refs>: set par(hanging-indent: 1.5em)
 
@@ -366,8 +329,6 @@ $endif$
   show figure.caption: set par(leading: .6em)
   set place(clearance: 2.5em)
   show figure: it => {
-    // The parts of a joined figure stay inside it, and off the contents list.
-    // Tables stay where they are, and only a long one may break. So may code.
     show figure: set figure(outlined: false) if not folio-boxed(it)
     let long = folio-rows(it.body) > 24 or it.kind == "quarto-float-lst"
     if folio-boxed(it) { it }

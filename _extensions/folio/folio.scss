@@ -25,7 +25,6 @@ $link-color: #0E0E0C;
   --folio-site: 0px;
   --folio-top: calc(var(--folio-site) + 60px);
 }
-/* Dark and paper are screen only, so a page always prints in the light colours. */
 @media screen {
 :root[data-mode="paper"] {
   --folio-bg: #F3EFE7;
@@ -138,7 +137,6 @@ html { scroll-padding-top: calc(var(--folio-top) + 16px); }
 .quarto-title-meta-contents p, .quarto-title-meta-contents { color: var(--folio-muted); }
 .quarto-categories .quarto-category { display: inline-flex; align-items: center; line-height: 1.2; }
 main.content h3 { color: var(--folio-accent); }
-/* Quarto fades these, which leaves their numbers too pale to read. */
 main.content :is(h3, h4, h5, h6) { opacity: 1; }
 main.content li::marker { color: var(--folio-accent); }
 main.content a:where(:not(.btn)) {
@@ -225,13 +223,10 @@ body {
 }
 body:is(.folio-hide-left, .folio-no-left) { --folio-l: 0px; --folio-gl: 0px; }
 body:is(.folio-hide-right, .folio-no-right) { --folio-r: 0px; --folio-gr: 0px; }
-/* Margin notes live in the right column, so on a wide screen it stays open for them. */
 @media (min-width: 1180px) {
   body.folio-has-notes { --folio-r: var(--folio-rw); --folio-gr: var(--folio-gw); }
 }
 
-/* Quarto nests this grid inside itself whenever a page has notes or wide blocks.
-   Every level needs the same columns or they fall out of line. */
 body:not(.floating):not(.docked) #quarto-content.page-columns,
 body:not(.floating):not(.docked) #quarto-content .page-columns {
   grid-template-columns:
@@ -263,7 +258,6 @@ body.folio-hide-right #quarto-margin-sidebar {
 body.folio-hide-left #quarto-sidebar-toc-left { transform: translateX(-18px); }
 body.folio-hide-right #quarto-margin-sidebar { transform: translateX(18px); }
 
-/* The small menu Quarto swaps in when a wide block or a note needs a panel's space. */
 #quarto-content .quarto-sidebar-toggle { background: var(--folio-panel); border-color: var(--folio-line); border-radius: 0 0 10px 10px; }
 #quarto-content .quarto-sidebar-toggle-title { color: var(--folio-muted); font-weight: 600; border-color: var(--folio-line) !important; }
 #quarto-content .quarto-sidebar-toggle-icon { color: var(--folio-muted); }
@@ -272,13 +266,11 @@ body.folio-hide-right #quarto-margin-sidebar { transform: translateX(18px); }
 #quarto-content .quarto-sidebar-toggle-contents .folio-panel-head { display: none; }
 body.folio-hide-left #quarto-lefttoc-toggle, body.folio-hide-right #quarto-toc-toggle { display: none; }
 
-/* Middle widths: one panel at a time, and margin notes join the text. */
 @media screen and (max-width: 1179.98px) {
   body:not(.folio-has-bar) { --folio-r: 0px; --folio-gr: 0px; }
   body:not(.folio-has-bar) #quarto-margin-sidebar { visibility: hidden; }
   #quarto-content :is(.column-margin, .margin-caption, div.aside, aside:not(.footnotes):not(.sidebar)) { grid-column: body-content-start / body-content-end !important; }
 }
-/* Narrow: the panels open over the page instead of squeezing it. */
 @media screen and (max-width: 899.98px) {
   body, body.folio-has-bar { --folio-l: 0px; --folio-r: 0px; --folio-gl: 0px; --folio-gr: 0px; }
   body:not(.folio-has-bar) #quarto-sidebar-toc-left { visibility: hidden; }
@@ -309,7 +301,6 @@ main.content table.table > :not(caption) > * > * {
 main.content table.table thead th { font-weight: 700; color: var(--folio-accent); border-bottom: 1.5px solid var(--folio-accent); }
 main.content table.table tbody tr:hover > * { background: var(--folio-line-2); }
 main.content table.table caption { color: var(--folio-muted); text-align: left; }
-/* Quarto centres whatever is in a figure, and columns of text went with it. */
 main.content .quarto-float-tbl > div { text-align: left; }
 .quarto-float { margin: 8px 0 36px; }
 .quarto-layout-panel .quarto-float { margin-bottom: 8px; }
@@ -320,7 +311,6 @@ main.content figcaption.quarto-float-caption { text-align: left !important; }
 .folio-flash { border-radius: 14px; animation: folio-flash 1.4s var(--folio-ease); }
 @keyframes folio-flash { 0% { box-shadow: 0 0 0 6px var(--folio-accent-3); } 100% { box-shadow: 0 0 0 6px transparent; } }
 
-/* ---- Surfaces Quarto paints in fixed greys, repainted to follow the mode ---- */
 div.sourceCode, pre.sourceCode { background: var(--folio-panel) !important; }
 div.sourceCode, pre.sourceCode, pre, .tab-content, .callout.callout, h2, #quarto-appendix.default,
 #quarto-appendix.default :is(.quarto-appendix-bibtex, .quarto-appendix-citeas) { border-color: var(--folio-line); }
@@ -354,7 +344,6 @@ dl.code-annotation-container-grid dt, code.sourceCode a.code-annotation-anchor {
 .modal { --bs-modal-bg: var(--folio-bg); --bs-modal-color: var(--folio-ink); --bs-modal-header-border-color: var(--folio-line); --bs-modal-border-color: var(--folio-line); }
 
 @media screen {
-/* gt and DT set their own white backgrounds and dark text. Cells the author coloured keep their colours. */
 :root:is([data-mode="paper"], [data-mode="dark"]) {
   .gt_table, .gt_table :is(thead, tbody, tfoot, tr, th, td):not([style*="color"]) {
     background-color: transparent !important; color: var(--folio-ink) !important; border-color: var(--folio-line) !important;
@@ -382,7 +371,6 @@ dl.code-annotation-container-grid dt, code.sourceCode a.code-annotation-anchor {
   .callout-important.callout-style-default > .callout-header { background-color: rgba(220, 53, 69, .26); }
   .callout-toggle::before, .btn-close, .code-tools-button > .bi::before { filter: invert(1); }
   mark { color: #0E0E0C; }
-  /* Plots saved without a background carry dark text, so give them paper to sit on. */
   :is(.quarto-figure, .cell-output-display) img { background: #fff; }
 }
 }

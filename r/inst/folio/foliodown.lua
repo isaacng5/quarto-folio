@@ -1,6 +1,3 @@
--- Gives what R Markdown writes the shapes folio is styled for, and does the
--- numbering and the cross references. Runs for both the web page and the PDF.
--- Labels work the bookdown way, \@ref(fig:x), and the Quarto way, @fig-x.
 local html = FORMAT:match("html") ~= nil
 local str = pandoc.utils.stringify
 local NBSP = "\u{a0}"
@@ -16,15 +13,13 @@ local function join(...)
   return out
 end
 
-local deep -- the first pass again, over something a function has just moved
+local deep
 
--- ---- Labels and numbers ----
 local count = { fig = 0, tab = 0, eq = 0 }
 local names = { fig = "Figure", tab = "Table", eq = "Equation" }
 local style = { fig = "fig", tab = "tbl" }
-local known = {} -- every label, with its number and where it is
+local known = {}
 
--- "fig:x", "fig-x" and "tab:tbl-x" can all be asked for either way round.
 local function remember(id, entry)
   known[id] = entry
   local kind, rest = id:match("^(%a+)[:%-](.+)$")
@@ -43,8 +38,6 @@ local function number(kind, id)
   return entry.no
 end
 
--- bookdown marks a caption with (#fig:label), or (\#fig:label) where pandoc has
--- not been over it. Takes the mark off and returns it.
 local function unmark(inlines)
   local first = inlines[1]
   if not first or first.t ~= "Str" then return nil end
@@ -59,13 +52,11 @@ local function unmark(inlines)
   return id
 end
 
--- A caption that already starts with its own number is left as it is.
 local function has_number(inlines)
   local text = str(inlines)
   return text:match("^Fig[%a.]*%s*%d") or text:match("^Table%s*%d")
 end
 
--- ---- Figures and tables ----
 local captions = 0
 local function float(kind, id, caption, body, numbered, align)
   caption = caption and pandoc.Blocks(caption) or pandoc.Blocks({})
@@ -101,7 +92,6 @@ local function float(kind, id, caption, body, numbered, align)
     raw(']), kind: "quarto-float-' .. style[kind] .. '", supplement: "' .. names[kind] .. '"' .. (no and "" or ", numbering: none") .. ")" .. (no and id ~= "" and " <" .. id .. ">" or "")))
 end
 
--- A chunk with tab.cap whose table was drawn by another package, such as gt.
 local function other_table(d)
   local before, body, caption = pandoc.Blocks({}), pandoc.Blocks({}), nil
   for _, b in ipairs(d.content) do
@@ -112,7 +102,6 @@ local function other_table(d)
   return join(deep(before), #body > 0 and float("tab", d.identifier, caption, body, true) or pandoc.Blocks({}))
 end
 
--- What knitr writes around a widget with a caption.
 local function widget(d)
   local caption, body, inside = nil, pandoc.Blocks({}), false
   for _, b in ipairs(d.content) do
@@ -124,7 +113,6 @@ local function widget(d)
   return caption and float("fig", "", caption, body, true)
 end
 
--- What the plot hook in this package writes.
 local function plot(d)
   local caption, body = nil, pandoc.Blocks({})
   for _, b in ipairs(d.content) do
@@ -134,7 +122,6 @@ local function plot(d)
   return float("fig", d.identifier, caption, body, true, d.attributes.align)
 end
 
--- ---- Tabs ----
 local tabsets = 0
 local function tabs(list, kind)
   if not html then
@@ -162,7 +149,6 @@ local function tabs(list, kind)
     raw('</ul>\n<div class="tab-content">'), out, raw("</div>\n</div>"))
 end
 
--- Splits blocks at each heading of one level: what comes first, then the parts.
 local function split(blocks, level)
   local before, parts = pandoc.Blocks({}), {}
   for _, b in ipairs(blocks) do
@@ -174,7 +160,6 @@ local function split(blocks, level)
   return before, parts
 end
 
--- ## Heading {.tabset}: the headings one level down become tabs.
 local function find_tabsets(blocks)
   local out, i = pandoc.Blocks({}), 1
   while i <= #blocks do
@@ -198,7 +183,6 @@ local function find_tabsets(blocks)
   return out
 end
 
--- ---- Callouts, as Quarto writes them ----
 local folded = 0
 local callouts = {
   note = { "Note", "#0758E5" }, tip = { "Tip", "#00A047" }, warning = { "Warning", "#EB9113" },
@@ -229,8 +213,6 @@ local function callout(d, kind)
     body, raw("</div>" .. (fold and "\n</div>" or "") .. "\n</div>"))
 end
 
--- ---- Equations ----
--- (\#eq:label) inside one gives it a number.
 local function maths(m)
   local id = m.text:match("%(\\#(eq:[^%s%)]+)%)")
   if not id then return nil end
@@ -239,7 +221,6 @@ local function maths(m)
   if html then return pandoc.Span({ m }, pandoc.Attr(id)) end
   return { inline('#math.equation(block: true, numbering: "(1)", ['), m, inline("])<" .. id .. ">") }
 end
--- \begin{equation} and friends, which pandoc hands over untouched.
 local function equation(r)
   local env, body = r.text:match("^%s*\\begin{(%a+)%*?}(.*)\\end{%a+%*?}%s*$")
   local inner = ({ equation = "%s", align = "\\begin{aligned}%s\\end{aligned}", gather = "\\begin{gathered}%s\\end{gathered}", multline = "%s" })[env or ""]
@@ -250,7 +231,6 @@ local function equation(r)
   return maths(math) or math
 end
 
--- ---- First pass: shapes and numbers, in reading order ----
 local fold = "none"
 local shape
 deep = function(blocks) return pandoc.Blocks(blocks):walk(shape) end
@@ -316,7 +296,6 @@ shape = {
     t.caption.long = {}
     return float("tab", id, caption, pandoc.Blocks({ t }), id ~= ""), false
   end,
-  -- Captions inside tables other packages drew themselves.
   Str = function(s)
     local kind, rest, tail = s.text:match("^%(\\?#(%a+):([^%s%)]+)%)(.*)$")
     if not style[kind or ""] then return nil end
@@ -329,7 +308,6 @@ shape = {
       local math = equation(r)
       return math and pandoc.Para(math), false
     end
-    -- A box to scroll in, for a widget wider than the column.
     if html and r.format == "html" and r.text:match('^%s*<div [^>]*class="[^"]*html%-widget') then
       return pandoc.Div({ r }, pandoc.Attr("", { "cell-output-display" })), false
     end
@@ -354,7 +332,6 @@ shape = {
     if html then return join(raw('<blockquote class="blockquote">'), deep(b.content), raw("</blockquote>")), false end
   end,
   Para = function(p)
-    -- $$ ... $$ {#eq-one}, the Quarto way of naming an equation.
     local last = p.content[#p.content]
     local label = p.content[1] and p.content[1].t == "Math" and last.t == "Str" and last.text:match("^{#(eq%-[^%s}]+)}$")
     if label then
@@ -366,10 +343,8 @@ shape = {
   end,
 }
 
--- ---- Section numbers ----
 local function number_sections(blocks, wanted)
   local top, last = 7, blocks[#blocks]
-  -- A heading at the very end is the one the references go under.
   if last and last.t == "Header" then last.classes:insert("unnumbered") end
   blocks:walk({ Header = function(h) top = math.min(top, h.level) end })
   local at = {}
@@ -391,7 +366,6 @@ local function number_sections(blocks, wanted)
   end })
 end
 
--- ---- Second pass: cross references ----
 local function link(entry, words)
   return pandoc.Link(words, "#" .. entry.id, "", pandoc.Attr("", { "quarto-xref" }))
 end
@@ -404,7 +378,6 @@ local function number_of(entry)
   return pandoc.Inlines(entry.title)
 end
 local refs = {
-  -- Figure \@ref(fig:x): the word before becomes part of the link.
   Inlines = function(list)
     local out, touched = pandoc.Inlines({}), false
     for _, x in ipairs(list) do
@@ -440,7 +413,6 @@ local refs = {
     end
     if touched then return out end
   end,
-  -- @fig-x
   Cite = function(c)
     local out = pandoc.Inlines({})
     for i, cite in ipairs(c.citations) do
@@ -455,7 +427,6 @@ local refs = {
   end,
 }
 
--- ---- Pictures on the page fit its width ----
 local pictures = {
   Image = function(i)
     if html then i.classes:insert("img-fluid") i.classes:insert("figure-img") return i end
@@ -463,13 +434,11 @@ local pictures = {
   RawInline = function(r)
     if not html or r.format ~= "html" or not r.text:match("^<img ") then return nil end
     if not r.text:match("^<img [^>]-class=") then r.text = r.text:gsub("^<img ", '<img class="img-fluid figure-img" ') end
-    -- The description for screen readers comes from the caption, references and all.
     r.text = r.text:gsub("\\?@ref%(([^)]+)%)", function(id) return known[id] and str(number_of(known[id])) or "" end)
     return r
   end,
 }
 
--- ---- Title block ----
 local function text(x) return x and (pandoc.utils.type(x) == "Inlines" and x or pandoc.Inlines(pandoc.utils.type(x) == "Blocks" and pandoc.utils.blocks_to_inlines(x) or str(x))) end
 local function people(author)
   local kind = pandoc.utils.type(author)
@@ -491,8 +460,6 @@ local function people(author)
   return out, places
 end
 
--- A table that a package such as gt drew in HTML. The PDF gets it as an ordinary
--- table, which folio then styles like the rest.
 local function read_html(r)
   if r.format ~= "html" or not r.text:find("<table", 1, true) then return nil end
   local found = pandoc.Blocks({})

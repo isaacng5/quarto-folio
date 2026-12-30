@@ -11,14 +11,11 @@ need_pandoc <- function() {
   )
 }
 
-# NULL leaves the choice to folio-mode at the top of the document, or to light.
 check_mode <- function(mode) {
   if (is.null(mode)) return(NULL)
   match.arg(tolower(mode), c("light", "dark", "paper", "auto"))
 }
 
-# Some people start their sections at #, others at ##. Either way the first
-# level ends up looking like a section, and the contents go as deep as asked.
 shift_headings <- function(input, toc, depth, start) {
   lines <- readLines(input, warn = FALSE, encoding = "UTF-8")
   front <- which(lines == "---" | lines == "...")
@@ -29,7 +26,6 @@ shift_headings <- function(input, toc, depth, start) {
   if (any(grepl("^=+\\s*$", lines[-1]) & nzchar(trimws(lines[-length(lines)])))) marks <- c(marks, 1)
   if (!length(marks) || min(marks) == start) return(NULL)
   by <- start - min(marks)
-  # Asked for three levels, a document that starts at # means #, ## and ###.
   c(
     paste0("--shift-heading-level-by=", by),
     if (toc && start == 2) c("--toc-depth", min(6, depth + max(by, 0)))
@@ -44,8 +40,6 @@ chunks <- function(dpi, ...) {
   )
 }
 
-# Every figure with a caption goes out as one marked block. The filter then
-# numbers it and lays it out, the same way for the page and the PDF.
 hook_figure <- function(x, options) {
   if (identical(options$fig.show, "animate")) return(knitr::hook_plot_md(x, options))
   caption <- options$fig.cap
@@ -61,7 +55,6 @@ hook_figure <- function(x, options) {
     picture$fig.align <- "default"
     picture$fig.show <- "asis"
     picture$fig.num <- 1
-    # knitr sets a width of its own for sharp charts. Here they fill the column.
     own <- options$fig.width * options$dpi / (options$fig.retina %||% 1)
     if (isTRUE(all.equal(suppressWarnings(as.numeric(options$out.width)), own))) picture$out.width <- NULL
     if (is.null(picture$fig.alt) && named) picture$fig.alt <- plain(caption)
@@ -83,10 +76,8 @@ hook_figure <- function(x, options) {
   )
 }
 
-# tab.cap for a table that did not come from a data frame or kable().
 hook_table <- function(x, options) {
   x <- knitr::hooks_markdown()$chunk(x, options)
-  # Keeps a table drawn in HTML in one piece, so the PDF can read it.
   if (!knitr::is_html_output() && !grepl("```{=html}", x, fixed = TRUE)) {
     x <- gsub("(?ms)^\\s*(<table.*?</table>)", "\n\n```{=html}\n\\1\n```\n\n", x, perl = TRUE)
   }
@@ -98,8 +89,6 @@ hook_table <- function(x, options) {
 }
 table_caption <- function(options) options$tab.cap %||% options[["tbl-cap"]] %||% options$tbl.cap
 
-# A picture in Markdown, for the PDF. knitr would write HTML as soon as it has a
-# size, and HTML never reaches a PDF.
 picture <- function(x, options) {
   size <- c(width = unit(options$out.width), height = unit(options$out.height))
   paste0("![](<", x, ">)", if (length(size)) paste0("{", paste0(names(size), "=", size, collapse = " "), "}"))
@@ -107,7 +96,6 @@ picture <- function(x, options) {
 
 unit <- function(x) {
   if (is.null(x) || is.na(x)) return(NULL)
-  # The LaTeX way of saying a share of the page: 0.8\\linewidth.
   share <- "^([0-9.]*)\\\\(linewidth|textwidth|columnwidth)$"
   if (grepl(share, x)) {
     part <- sub(share, "\\1", x)
@@ -118,13 +106,11 @@ unit <- function(x) {
 
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
-# A caption without its Markdown, for people who use a screen reader.
 plain <- function(x) {
   x <- gsub("!?\\[([^]]*)\\]\\([^)]*\\)", "\\1", x)
   trimws(gsub("[*_`$]", "", x))
 }
 
-# Data frames print as clean tables, with tab.cap or tbl-cap as the caption.
 printer <- function(df_print) {
   if (!identical(df_print, "kable")) return(df_print)
   function(x, ...) {

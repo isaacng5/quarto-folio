@@ -1,11 +1,3 @@
-"""Cuts the fixed weights folio's PDF needs from the Inter variable fonts.
-
-    python3 r/tools/fonts.py <folder with Google's Inter download> _extensions/folio/fonts
-
-Needs fonttools. Inter is under the SIL Open Font License, which allows this as
-long as the result stays under the same licence. The cuts have their own names
-so they never clash with a copy of Inter the reader already has.
-"""
 import shutil, sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -14,7 +6,6 @@ from fontTools.varLib import instancer
 SRC, OUT = sys.argv[1], sys.argv[2]
 ROMAN, ITALIC = "Inter-VariableFont_opsz,wght.ttf", "Inter-Italic-VariableFont_opsz,wght.ttf"
 CUTS = [
-    # family, style, source, weight, optical size
     ("Folio Text", "Regular", ROMAN, 400, 14),
     ("Folio Text", "Italic", ITALIC, 400, 14),
     ("Folio Text", "SemiBold", ROMAN, 600, 14),
@@ -23,7 +14,6 @@ CUTS = [
     ("Folio Display", "SemiBold", ROMAN, 600, 32),
     ("Folio Display", "Bold", ROMAN, 700, 32),
 ]
-# Latin with every European accent and Vietnamese, Greek, Cyrillic, maths and arrows.
 KEEP = [(0x20, 0x17F), (0x18F, 0x18F), (0x192, 0x192), (0x1A0, 0x1B0), (0x1CD, 0x1DC), (0x218, 0x21B),
         (0x259, 0x259), (0x2BB, 0x2DD), (0x300, 0x338), (0x370, 0x3FF), (0x400, 0x45F), (0x490, 0x4E9),
         (0x1E80, 0x1EF9), (0x2000, 0x206F), (0x2070, 0x209F), (0x20A0, 0x20CF), (0x2100, 0x218F),

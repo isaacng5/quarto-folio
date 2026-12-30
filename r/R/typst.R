@@ -1,5 +1,3 @@
-# Typst draws the PDF. It comes with Quarto, and so with RStudio, right next to
-# the pandoc that R Markdown already uses.
 find_typst <- function() {
   exe <- if (.Platform$OS.type == "windows") "typst.exe" else "typst"
   own <- c(Sys.getenv("FOLIO_TYPST"), file.path(rmarkdown::find_pandoc()$dir, exe), Sys.which("typst"))
@@ -22,7 +20,6 @@ find_typst <- function() {
 }
 
 typst_version <- function(t) {
-  # Some versions of Quarto print this as if it were an error message, so read both.
   said <- tryCatch(
     suppressWarnings(system2(t$cmd, c(t$first, "--version"), stdout = TRUE, stderr = TRUE)),
     error = function(e) character()
@@ -33,7 +30,6 @@ typst_version <- function(t) {
 
 typst <- function(input, output, verbose = FALSE) {
   t <- find_typst()
-  # A picture may sit outside the document's folder, so allow the whole disk.
   root <- if (.Platform$OS.type == "windows") substr(normalizePath(getwd(), "/"), 1, 3) else "/"
   args <- c(
     t$first, "compile", "--root", shQuote(root), "--font-path", shQuote(asset("fonts")),
