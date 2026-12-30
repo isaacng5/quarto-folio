@@ -175,6 +175,16 @@ test_that("tables drawn in HTML reach the PDF", {
   expect_no_match(typ, "#tab:", fixed = TRUE)
 })
 
+test_that("the page asks nobody else for its font, and describes its figures", {
+  skip_without_pandoc()
+  html <- knit(folio_html())
+  expect_no_match(html, "fonts.g(oogleapis|static).com")
+  expect_match(html, "font-family: ?\"?Literata")
+  expect_match(html, "url\\([\"']?data:[^)]*woff2")
+  pictures <- regmatches(main(html), gregexpr("<img[^>]*>", main(html)))[[1]]
+  expect_true(all(grepl("alt=\"[^\"]", pictures)))
+})
+
 test_that("Typst is found whichever way Quarto prints its version", {
   skip_on_os("windows")
   fake <- tempfile("quarto")
@@ -198,7 +208,7 @@ test_that("sizes for the PDF are ones Typst understands", {
 test_that("this copy of the look matches the Quarto extension", {
   ext <- file.path("..", "..", "..", "_extensions", "folio")
   skip_if_not(dir.exists(ext))
-  for (file in c("folio.html", "folio.lua", "typst-template.typ", "typst-show.typ")) {
+  for (file in c("folio.html", "folio.lua", "typst-template.typ", "typst-show.typ", "literata/literata.css")) {
     expect_identical(readLines(file.path(ext, file)), readLines(asset(file)), info = "Run r/tools/update.sh")
   }
 })

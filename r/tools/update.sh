@@ -20,17 +20,18 @@ printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA
 (cd "$work" && quarto render x.qmd --quiet)
 libs=$work/x_files/libs
 
-mkdir -p "$out/fonts"
+mkdir -p "$out/fonts" "$out/literata"
 cat "$libs"/bootstrap/bootstrap-*.min.css "$libs"/quarto-html/quarto-syntax-highlighting-*.css \
     "$libs"/quarto-contrib/glightbox/glightbox.min.css "$libs"/quarto-contrib/glightbox/lightbox.css \
     | sed '/^\/\*# sourceMappingURL/d' > "$out/folio.css"
 cp "$libs/bootstrap/bootstrap.min.js" "$libs/quarto-contrib/glightbox/glightbox.min.js" "$out/"
 cp "$ext/folio.html" "$ext/folio.lua" "$ext/typst-template.typ" "$ext/typst-show.typ" "$out/"
 cp "$ext"/fonts/* "$out/fonts/"
+cp "$ext"/literata/* "$out/literata/"
 
 {
   echo "Made by tools/update.sh with Quarto $(quarto --version). Do not edit these files here."
-  echo "folio.css bootstrap.min.js glightbox.min.js folio.html folio.lua typst-template.typ typst-show.typ fonts/"
-  (cd "$ext" && cat folio.scss folio.html folio.lua typst-template.typ typst-show.typ fonts/* | cksum | cut -d' ' -f1)
+  echo "folio.css bootstrap.min.js glightbox.min.js folio.html folio.lua typst-template.typ typst-show.typ fonts/ literata/"
+  (cd "$ext" && cat folio.scss folio.html folio.lua typst-template.typ typst-show.typ fonts/* literata/* | cksum | cut -d' ' -f1)
 } > "$out/SOURCE"
 echo "The R package now matches the extension."

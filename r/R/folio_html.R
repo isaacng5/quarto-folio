@@ -23,7 +23,7 @@ folio_html <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Cont
     template = asset("page.html"), fig_width = fig_width, fig_height = fig_height,
     fig_retina = 2, math_method = NULL, fig_caption = fig_caption, dev = dev, df_print = printer(df_print),
     self_contained = self_contained, css = css, includes = includes,
-    extra_dependencies = c(list(look()), extra_dependencies),
+    extra_dependencies = c(look(), extra_dependencies),
     pandoc_args = c(args, pandoc_args), ...
   )
   rmarkdown::output_format(
@@ -40,11 +40,16 @@ folio_html <- function(mode = NULL, toc = TRUE, toc_depth = 3, toc_title = "Cont
   )
 }
 
-# The stylesheet and the two scripts it leans on.
+# The stylesheet and the two scripts it leans on, and the font for the author line.
 look <- function() {
-  htmltools::htmlDependency(
-    "folio", utils::packageVersion("foliodown"), src = asset(""),
-    script = c("bootstrap.min.js", "glightbox.min.js"), stylesheet = "folio.css",
-    all_files = FALSE
+  list(
+    htmltools::htmlDependency(
+      "folio", utils::packageVersion("foliodown"), src = asset(""),
+      script = c("bootstrap.min.js", "glightbox.min.js"), stylesheet = "folio.css",
+      all_files = FALSE
+    ),
+    htmltools::htmlDependency(
+      "folio-literata", "3.103", src = asset("literata"), stylesheet = "literata.css"
+    )
   )
 }

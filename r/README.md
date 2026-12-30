@@ -57,4 +57,4 @@ See `?foliodown::folio_html` and `?foliodown::folio_pdf` for the rest.
 
 ## Licence
 
-MIT. The page uses [Bootstrap](https://getbootstrap.com), [GLightbox](https://github.com/biati-digital/glightbox) and styles from [Quarto](https://quarto.org), all MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), under the SIL Open Font License.
+MIT. The page uses [Bootstrap](https://getbootstrap.com), [GLightbox](https://github.com/biati-digital/glightbox) and styles from [Quarto](https://quarto.org), all MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), and the author line on the page in [Literata](https://github.com/googlefonts/literata), both under the SIL Open Font License.

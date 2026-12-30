@@ -70,6 +70,8 @@ Knit makes the web page, and the arrow beside it makes the PDF. References like 
 - One button cycles between light, dark and paper colours. The page remembers the reader's choice, and always prints in the light colours.
 - Data frames print as clean tables on their own, so there is no need to call `kable()`.
 - Quarto's own title banner and lightbox are switched on, so figures open full size when clicked.
+- Someone using a screen reader hears each figure's caption. Write your own description with `fig-alt` and they hear that instead.
+- The page brings its own font rather than asking Google for it.
 
 ## The PDF
 
@@ -124,4 +126,4 @@ If folio is useful to you, a star on this page helps other people find it.
 
 ## Licence
 
-MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), which is under the SIL Open Font License.
+MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), and the author line on the page in [Literata](https://github.com/googlefonts/literata). Both are under the SIL Open Font License.

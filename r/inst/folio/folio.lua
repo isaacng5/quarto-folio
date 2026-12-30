@@ -20,12 +20,34 @@ local function web(meta)
   quarto.doc.include_text("in-header", string.format([[
 <script>(function(){var m="%s";try{var s=localStorage.getItem("folio-mode");if(s==="light"||s==="dark"||s==="paper")m=s;}catch(e){}if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.mode=m;})();</script>
 ]], mode_of(meta)))
-  -- Loaded in the background. As a stylesheet import it would leave the page
-  -- blank wherever Google is slow or blocked.
-  quarto.doc.include_text("in-header", [[
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@1,7..72,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-]])
+  quarto.doc.add_html_dependency({
+    name = "folio-literata",
+    version = "3.103",
+    stylesheets = { "literata/literata.css" },
+    resources = { { name = "Literata-Italic.woff2", path = "literata/Literata-Italic.woff2" } },
+  })
   return nil
+end
+
+-- Someone who cannot see a chart hears its caption, unless the author wrote a
+-- description with fig-alt. The parts of a joined figure come here first, so
+-- each one is given its own.
+local function described(f)
+  local content, picture = quarto.utils.as_blocks(f.content), true
+  -- A table can be a picture too, but the pictures inside a real one are not it.
+  if f.type ~= "Figure" then content:walk({ Table = function() picture = false end }) end
+  if not picture then return nil end
+  local words = f.attributes["fig-alt"]
+  if not words and f.caption_long then words = pandoc.utils.stringify(f.caption_long) end
+  if not words or words == "" then return nil end
+  f.content = content:walk({
+    Image = function(i)
+      if i.attributes.alt or i.attributes["fig-alt"] or #i.caption > 0 then return nil end
+      i.attributes.alt = words
+      return i
+    end,
+  })
+  return f
 end
 
 -- ---- The PDF, drawn by Typst ----
@@ -326,5 +348,5 @@ if FORMAT:match("typst") then
   end
   return pdf
 end
-if quarto.doc.is_format("html") then return { { Meta = web } } end
+if quarto.doc.is_format("html") then return { { Meta = web }, { FloatRefTarget = described } } end
 return {}

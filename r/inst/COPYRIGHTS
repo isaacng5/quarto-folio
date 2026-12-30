@@ -16,3 +16,8 @@ inst/folio/glightbox.min.js
 inst/folio/fonts
   Fixed weights cut from Inter, copyright The Inter Project Authors, under the
   SIL Open Font License 1.1 in inst/folio/fonts/OFL.txt, https://rsms.me/inter/
+
+inst/folio/literata
+  Literata Italic, copyright The Literata Project Authors, under the SIL Open
+  Font License 1.1 in inst/folio/literata/OFL.txt,
+  https://github.com/googlefonts/literata
