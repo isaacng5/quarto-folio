@@ -41,7 +41,7 @@ end
 local function unmark(inlines)
   local first = inlines[1]
   if not first or first.t ~= "Str" then return nil end
-  local id, rest = first.text:match("^%(\\?#([^%s%)]+)%)(.*)$")
+  local id, rest = first.text:match("^%(\\?#([^ \t\r\n%)]+)%)(.*)$")
   if not id then return nil end
   if rest == "" then
     inlines:remove(1)
@@ -54,7 +54,7 @@ end
 
 local function has_number(inlines)
   local text = str(inlines)
-  return text:match("^Fig[%a.]*%s*%d") or text:match("^Table%s*%d")
+  return text:match("^Fig[%a.]*[ \t\r\n]*%d") or text:match("^Table[ \t\r\n]*%d")
 end
 
 local captions = 0
@@ -214,19 +214,19 @@ local function callout(d, kind)
 end
 
 local function maths(m)
-  local id = m.text:match("%(\\#(eq:[^%s%)]+)%)")
+  local id = m.text:match("%(\\#(eq:[^ \t\r\n%)]+)%)")
   if not id then return nil end
   local no = number("eq", id)
-  m.text = m.text:gsub("%s*%(\\#eq:[^%s%)]+%)", function() return html and " \\tag{" .. no .. "}" or "" end)
+  m.text = m.text:gsub("[ \t\r\n]*%(\\#eq:[^ \t\r\n%)]+%)", function() return html and " \\tag{" .. no .. "}" or "" end)
   if html then return pandoc.Span({ m }, pandoc.Attr(id)) end
   return { inline('#math.equation(block: true, numbering: "(1)", ['), m, inline("])<" .. id .. ">") }
 end
 local function equation(r)
-  local env, body = r.text:match("^%s*\\begin{(%a+)%*?}(.*)\\end{%a+%*?}%s*$")
+  local env, body = r.text:match("^[ \t\r\n]*\\begin{(%a+)%*?}(.*)\\end{%a+%*?}[ \t\r\n]*$")
   local inner = ({ equation = "%s", align = "\\begin{aligned}%s\\end{aligned}", gather = "\\begin{gathered}%s\\end{gathered}", multline = "%s" })[env or ""]
   if not inner then return nil end
-  local label = body:match("%(\\#eq:[^%s%)]+%)") or ""
-  body = body:gsub("%s*%(\\#eq:[^%s%)]+%)", ""):gsub("^%s+", ""):gsub("%s+$", "")
+  local label = body:match("%(\\#eq:[^ \t\r\n%)]+%)") or ""
+  body = body:gsub("[ \t\r\n]*%(\\#eq:[^ \t\r\n%)]+%)", ""):gsub("^[ \t\r\n]+", ""):gsub("[ \t\r\n]+$", "")
   local math = pandoc.Math("DisplayMath", (inner:gsub("%%s", function() return body end)) .. (label ~= "" and " " .. label or ""))
   return maths(math) or math
 end
@@ -284,7 +284,7 @@ shape = {
     if id ~= "" then t.identifier = "" end
     if caption[1] then
       local last = caption[1].content[#caption[1].content]
-      local label = last and last.t == "Str" and last.text:match("^{#(tbl%-[^%s}]+)}$")
+      local label = last and last.t == "Str" and last.text:match("^{#(tbl%-[^ \t\r\n}]+)}$")
       if label then
         id = label
         caption[1].content:remove(#caption[1].content)
@@ -297,7 +297,7 @@ shape = {
     return float("tab", id, caption, pandoc.Blocks({ t }), id ~= ""), false
   end,
   Str = function(s)
-    local kind, rest, tail = s.text:match("^%(\\?#(%a+):([^%s%)]+)%)(.*)$")
+    local kind, rest, tail = s.text:match("^%(\\?#(%a+):([^ \t\r\n%)]+)%)(.*)$")
     if not style[kind or ""] then return nil end
     local out = pandoc.Inlines({ pandoc.Span({}, pandoc.Attr(kind .. ":" .. rest)), pandoc.Str(names[kind] .. NBSP .. number(kind, kind .. ":" .. rest) .. ":") })
     if tail ~= "" then out:extend({ pandoc.Space(), pandoc.Str(tail) }) end
@@ -308,11 +308,11 @@ shape = {
       local math = equation(r)
       return math and pandoc.Para(math), false
     end
-    if html and r.format == "html" and r.text:match('^%s*<div [^>]*class="[^"]*html%-widget') then
+    if html and r.format == "html" and r.text:match('^[ \t\r\n]*<div [^>]*class="[^"]*html%-widget') then
       return pandoc.Div({ r }, pandoc.Attr("", { "cell-output-display" })), false
     end
     if not html or r.format ~= "html" or not r.text:find("(#", 1, true) and not r.text:find("(\\#", 1, true) then return nil end
-    r.text = r.text:gsub("%(\\?#(%a+):([^%s%)]+)%)%s*", function(kind, rest)
+    r.text = r.text:gsub("%(\\?#(%a+):([^ \t\r\n%)]+)%)[ \t\r\n]*", function(kind, rest)
       if style[kind] then return '<span id="' .. esc(kind .. ":" .. rest) .. '"></span>' .. names[kind] .. NBSP .. number(kind, kind .. ":" .. rest) .. ": " end
     end)
     return r
@@ -333,7 +333,7 @@ shape = {
   end,
   Para = function(p)
     local last = p.content[#p.content]
-    local label = p.content[1] and p.content[1].t == "Math" and last.t == "Str" and last.text:match("^{#(eq%-[^%s}]+)}$")
+    local label = p.content[1] and p.content[1].t == "Math" and last.t == "Str" and last.text:match("^{#(eq%-[^ \t\r\n}]+)}$")
     if label then
       local math = p.content[1]
       math.text = math.text .. " (\\#eq:" .. label:sub(4) .. ")"

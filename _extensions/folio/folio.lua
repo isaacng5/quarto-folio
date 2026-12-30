@@ -59,12 +59,52 @@ local function paper(meta)
   return meta
 end
 
+local alphabets = {
+  { "Han", "Hiragino Sans GB", { 0x3400, 0x4DBF }, { 0x4E00, 0x9FFF }, { 0xF900, 0xFAFF } },
+  { "Hiragana", "Hiragino Sans", { 0x3040, 0x309F } },
+  { "Katakana", "Hiragino Sans", { 0x30A0, 0x30FF } },
+  { "Hangul", "Apple SD Gothic Neo", { 0x1100, 0x11FF }, { 0x3130, 0x318F }, { 0xAC00, 0xD7AF } },
+  { "Devanagari", "Kohinoor Devanagari", { 0x0900, 0x097F } },
+  { "Gurmukhi", "Gurmukhi Sangam MN", { 0x0A00, 0x0A7F } },
+  { "Gujarati", "Kohinoor Gujarati", { 0x0A80, 0x0AFF } },
+  { "Kannada", "Noto Sans Kannada", { 0x0C80, 0x0CFF } },
+  { "Malayalam", "Malayalam Sangam MN", { 0x0D00, 0x0D7F } },
+  { "Sinhala", "Sinhala Sangam MN", { 0x0D80, 0x0DFF } },
+  { "Myanmar", "Noto Sans Myanmar", { 0x1000, 0x109F } },
+}
+local function letters(doc)
+  if pandoc.system.os ~= "darwin" or doc.meta.mainfont then return nil end
+  local found, faces = {}, pandoc.List({})
+  local function look(text)
+    if not text:find("[\xE0-\xED]") or not utf8.len(text) then return end
+    for _, code in utf8.codes(text) do
+      if code > 0x08FF then
+        for i, a in ipairs(alphabets) do
+          for n = 3, #a do if code >= a[n][1] and code <= a[n][2] then found[i] = true end end
+        end
+      end
+    end
+  end
+  local function each(el) look(el.text) end
+  local all = { Str = each, Code = each, CodeBlock = each, RawBlock = each, RawInline = each }
+  doc.blocks:walk(all)
+  for _, value in pairs(doc.meta) do look(pandoc.utils.stringify(value)) end
+  local lang = doc.meta.lang and pandoc.utils.stringify(doc.meta.lang) or ""
+  if found[2] or found[3] or lang:match("^ja") then found[1], found[2], found[3] = true, true, true end
+  for i, a in ipairs(alphabets) do
+    if found[i] then faces:insert({ letters = pandoc.MetaString(a[1]), font = pandoc.MetaString(alphabets[found[2] and math.max(i, 2) or i][2]) }) end
+  end
+  if #faces == 0 then return nil end
+  doc.meta["folio-faces"] = faces
+  return doc
+end
+
 local signs = { "<", ">", "≤", "≥", "~", "±", "+", "-", "−" }
 local function numeric(text)
   for _, s in ipairs(signs) do
-    if text:sub(1, #s) == s then text = text:sub(#s + 1):gsub("^%s+", "") break end
+    if text:sub(1, #s) == s then text = text:sub(#s + 1):gsub("^[ \t\r\n]+", "") break end
   end
-  text = text:gsub("%s*%%$", ""):gsub("[eE][+-]?%d+$", ""):gsub("[eE]−%d+$", "")
+  text = text:gsub("[ \t\r\n]*%%$", ""):gsub("[eE][+-]?%d+$", ""):gsub("[eE]−%d+$", "")
   return text:match("^%d[%d.,]*$") ~= nil or text:match("^%.%d+$") ~= nil
 end
 
@@ -73,7 +113,7 @@ local function size(text)
   local all, longest, word = 0, 0, 0
   for _, code in utf8.codes(text) do
     local c = utf8.char(code)
-    local w = code >= 0x2E80 and 1 or c:match(fat) and .88 or c:match(thin) and .33 or c:match("%d") and .64 or c:match("%u") and .7 or .57
+    local w = code >= 0x2E80 and 1 or c:match(fat) and .88 or c:match(thin) and .33 or c:match("%d") and .64 or c:match("^[A-Z]") and .7 or .57
     if c == " " then w, word = .28, 0 else word = word + w end
     all, longest = all + w, math.max(longest, word)
   end
@@ -92,12 +132,12 @@ end
 local function ungt(el)
   local style = el.attributes.style
   if style then
-    el.attributes.style = style:gsub("font%-family:[^;]*;?", ""):gsub("font%-size:%s*16px;?", "")
-      :gsub("([%w%-]*)color:%s*#333333;?", function(p) if p ~= "" then return nil end return "" end)
-      :gsub("background%-color:%s*#FFFFFF;?", ""):gsub("#D3D3D3", line)
-    local r, g, b = style:match("background%-color:%s*#(%x%x)(%x%x)(%x%x)")
+    el.attributes.style = style:gsub("font%-family:[^;]*;?", ""):gsub("font%-size:[ \t\r\n]*16px;?", "")
+      :gsub("([%w%-]*)color:[ \t\r\n]*#333333;?", function(p) if p ~= "" then return nil end return "" end)
+      :gsub("background%-color:[ \t\r\n]*#FFFFFF;?", ""):gsub("#D3D3D3", line)
+    local r, g, b = style:match("background%-color:[ \t\r\n]*#(%x%x)(%x%x)(%x%x)")
     if dark and r and r .. g .. b ~= "FFFFFF" and .3 * tonumber(r, 16) + .59 * tonumber(g, 16) + .11 * tonumber(b, 16) > 140
-      and not el.attributes.style:match("^%s*color:") and not el.attributes.style:match("[^%-]color:") then
+      and not el.attributes.style:match("^[ \t\r\n]*color:") and not el.attributes.style:match("[^%-]color:") then
       el.attributes.style = el.attributes.style .. "; color: #0E0E0C;"
     end
   end
@@ -143,7 +183,7 @@ function tidy(t, shared)
       if cell.row_span > 1 then simple = false end
       spans = spans or cell.col_span > 1
       if cell.col_span == 1 then
-        out[col] = pandoc.utils.stringify(cell.contents):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+        out[col] = pandoc.utils.stringify(cell.contents):gsub("[ \t\r\n]+", " "):gsub("^ ", ""):gsub(" $", "")
         out.cells[col] = cell
       end
       col = col + cell.col_span
@@ -319,7 +359,7 @@ local function untab(t)
   return out
 end
 
-local levels = { "2.6em", "3.08em", "2.62em", "2.24em" }
+local levels, shift = { "4.31em", "3.15em", "2.24em" }, 1
 local function keep_headings(blocks)
   local out, i = pandoc.Blocks({}), 1
   while i <= #blocks do
@@ -329,7 +369,7 @@ local function keep_headings(blocks)
     local callout = after and after.t == "Div" and after.attributes.__quarto_custom_type == "Callout"
     local whole = after and #pandoc.utils.stringify(after) < 1500 and (last > i and after.t == "Para" or callout)
     if whole then
-      out:insert(pandoc.RawBlock("typst", "#folio-together(" .. (levels[blocks[i].level] or "2em") .. ")["))
+      out:insert(pandoc.RawBlock("typst", "#folio-together(" .. (levels[blocks[i].level - shift] or "2em") .. ")["))
       last = last + 1
     end
     for n = i, last do out:insert(blocks[n]) end
@@ -430,7 +470,9 @@ local version = quarto and quarto.version or { 1, 99 }
 local old = version[1] == 1 and version[2] < 7
 local pdf = {
   { Meta = paper },
+  { Pandoc = letters },
   { Blocks = keep_figures },
+  { Header = old and function(h) if h.level == 1 then shift = 0 end end or nil },
   { Blocks = old and keep_headings or nil },
   { FloatRefTarget = joined },
   {

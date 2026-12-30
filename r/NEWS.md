@@ -1,3 +1,8 @@
+# foliodown 1.3.5
+
+* On a Mac, a table with Chinese or some accented letters in it no longer stops the PDF from being made. Labels in those alphabets work too.
+* On a Mac, the PDF shows Korean, Hindi and six other scripts instead of empty boxes, and Chinese and Japanese are in a font that matches the page.
+
 # foliodown 1.3.4
 
 * On phones and tablets, a page with no figures or tables no longer has an empty white panel over the text.

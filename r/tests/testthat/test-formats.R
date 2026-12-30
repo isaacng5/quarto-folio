@@ -232,3 +232,21 @@ test_that("a table with far too many columns is split, and pictures stay under t
   html <- paste(readLines(html, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(html, "<meta name=\"keywords\" content=\"one,\\s*https://example.com/a\">")
 })
+
+test_that("accents and other alphabets in a table reach both formats", {
+  skip_without_typst()
+  dir <- tempfile("folio")
+  dir.create(dir)
+  rows <- c("voil\u00e0", "\u00c5ngstr\u00f6m \u00c5", "\u9999\u6e2f\u5927\u5b78", "\u7814\u7a76\u5165")
+  text <- c("---", "title: \"\u00c0 \u5165\"", "---", "", "# \u00c0", "", "| \u00c0 | N |", "|---|--:|", paste0("| ", rows, " | 1 |"))
+  writeLines(enc2utf8(text), file.path(dir, "t.Rmd"), useBytes = TRUE)
+  rmarkdown::render(file.path(dir, "t.Rmd"), folio_pdf(keep_typ = TRUE), quiet = TRUE)
+  typ <- paste(readLines(file.path(dir, "t.typ"), encoding = "UTF-8"), collapse = "\n")
+  html <- rmarkdown::render(file.path(dir, "t.Rmd"), folio_html(), quiet = TRUE)
+  html <- paste(readLines(html, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  for (row in rows) {
+    expect_match(typ, row, fixed = TRUE)
+    expect_match(html, row, fixed = TRUE)
+  }
+  if (Sys.info()[["sysname"]] == "Darwin") expect_match(typ, "\"Hiragino Sans GB\"", fixed = TRUE)
+})

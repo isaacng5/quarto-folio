@@ -254,7 +254,7 @@ $endif$
 
 #let folio-page(
   title: none, subtitle: none, authors: (), date: none, modified: none, categories: (), keywords: (), abstract: none,
-  labels: (:), lang: "en", region: none, paper: "a4", margin: (:), font: none, fontsize: 10pt,
+  labels: (:), lang: "en", region: none, paper: "a4", margin: (:), font: none, faces: (), fontsize: 10pt,
   section-numbering: none, toc: false, toc-title: [Contents], toc-depth: 3, cols: 1, doc,
 ) = {
   let c = folio
@@ -277,6 +277,11 @@ $endif$
   set footnote.entry(separator: line(length: 26%, stroke: .5pt + c.line), gap: .55em)
   show footnote.entry: set text(size: .94em, fill: c.muted)
   show raw: set text(font: folio-mono, size: 1.02em)
+  show: it => faces.fold(it, (body, face) => { 
+    let more = if face.first() == "Han" { "\u{3000}-\u{303F}\u{30FB}\u{30FC}\u{FF00}-\u{FFEF}" }
+    show regex("[\\p{" + face.first() + "}" + more + "]+"): set text(font: face.last())
+    body
+  })
   show raw.where(block: true): set text(size: .98em)
   show raw.where(block: true): set par(leading: .62em)
 
