@@ -207,7 +207,7 @@ test_that("sizes for the PDF are ones Typst understands", {
 test_that("this copy of the look matches the Quarto extension", {
   ext <- file.path("..", "..", "..", "_extensions", "folio")
   skip_if_not(dir.exists(ext))
-  for (file in c("folio.html", "folio.lua", "typst-template.typ", "typst-show.typ", "literata/literata.css")) {
+  for (file in c("folio.html", "folio.lua", "typst-template.typ", "typst-show.typ", "literata/literata.css", "slides/slides.js", "slides/fonts.css")) {
     expect_identical(readLines(file.path(ext, file)), readLines(asset(file)), info = "Run r/tools/update.sh")
   }
 })
@@ -231,6 +231,90 @@ test_that("a table with far too many columns is split, and pictures stay under t
   html <- rmarkdown::render(file.path(dir, "t.Rmd"), folio_html(), quiet = TRUE)
   html <- paste(readLines(html, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(html, "<meta name=\"keywords\" content=\"one,\\s*https://example.com/a\">")
+})
+
+write_in <- function(lines, name = "t.Rmd") {
+  dir <- tempfile("folio")
+  dir.create(dir)
+  file.copy("pic.png", dir)
+  writeLines(lines, file.path(dir, name), useBytes = TRUE)
+  file.path(dir, name)
+}
+deck <- function(file, ...) {
+  out <- rmarkdown::render(file, folio_slides(...), quiet = TRUE)
+  html <- paste(readLines(out, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  gsub("\\s+", " ", sub("(?s)^.*<div class=\"slides\">(.*?)<script>\\s*Reveal.initialize.*$", "\\1", html, perl = TRUE))
+}
+heads <- function(html) trimws(words(unlist(regmatches(html, gregexpr("(?s)<h[12][^>]*>.*?</h[12]>", html, perl = TRUE)))))
+
+test_that("a deck becomes slides and keeps every word", {
+  skip_without_pandoc()
+  html <- deck(write_in(c(
+    "---", "title: A talk", "author: {name: Ada, affiliation: Somewhere}", "output: foliodown::folio_slides", "---", "",
+    "# Part", "", "## Words", "", "One sentence. And a second one that stays.", "", "::: notes", "Say hello.", ":::", "",
+    "## Chart", "", "```{r one, echo=FALSE, fig.cap=\"First. Then more.\"}", "plot(1)", "```", "",
+    "## Code", "", "```{r}", "1 + 1", "```", "",
+    "## Tabs", "", "::: {.panel-tabset}", "### A", "", "a", "", "### B", "", "b", ":::", "",
+    "## Box", "", "::: {.callout-tip}", "## Title", "Inside.", ":::"
+  )), footer = "A line at the foot")
+  expect_equal(heads(html), c("A talk", "Part", "Words", "Chart", "Code", "Tabs", "Box"))
+  expect_match(html, "And a second one that stays.", fixed = TRUE)
+  expect_match(html, "<aside class=\"notes\">\\s*<p>Say hello.")
+  expect_match(words(html), "Figure\u00a01: First. Then more.", fixed = TRUE)
+  expect_match(html, "<div class=\"footer footer-default\">A line at the foot</div>", fixed = TRUE)
+  expect_match(html, "sourceCode r", fixed = TRUE)
+  expect_equal(count(html, "data-tabby-default"), 1)
+  expect_match(html, "<div class=\"callout callout-tip callout-titled callout-style-default\">", fixed = TRUE)
+  expect_match(html, "quarto-title-affiliation\">Somewhere", fixed = TRUE)
+})
+
+report <- c(
+  "---", "title: A report", "author: Ada", "output:", "  foliodown::folio_html: default", "  foliodown::folio_slides: default", "---", "",
+  "# Results", "", "## Heat", "",
+  "Heat mattered most of all here. The rest of this paragraph is only for the notes. Ozone climbs steeply after a point (Figure \\@ref(fig:heat)).", "",
+  "```{r heat, fig.cap=\"Ozone against heat. Each point is a day.\"}", "plot(1)", "```", "",
+  "## Months", "", "@tbl-months gives the averages. July was the worst month for ozone by a long way.", "",
+  "```{r months, tab.cap=\"Monthly averages. Every day counts.\"}", "data.frame(a = 1:2, b = 3:4)", "```", "",
+  "## Limits", "", "- **One summer.** These are five months of readings from a single year, and they describe that year and nothing more.",
+  "- **One city.** Nothing in these readings says what happened anywhere else in the world during the same few months."
+)
+test_that("a report is shortened into a talk, and its text goes into the notes", {
+  skip_without_pandoc()
+  file <- write_in(report)
+  html <- deck(file)
+  expect_equal(heads(html), c("A report", "Results", "Ozone climbs steeply after a point", "July was the worst month for ozone by a long way", "Limits"))
+  notes <- paste(unlist(regmatches(html, gregexpr("(?s)<aside class=\"notes\">.*?</aside>", html, perl = TRUE))), collapse = " ")
+  shown <- gsub("(?s)<aside class=\"notes\">.*?</aside>", "", html, perl = TRUE)
+  expect_match(notes, "only for the notes", fixed = TRUE)
+  expect_no_match(shown, "only for the notes", fixed = TRUE)
+  expect_match(shown, "Heat mattered most of all here.", fixed = TRUE)
+  expect_no_match(shown, "sourceCode r", fixed = TRUE)
+  expect_match(words(shown), "One summer\\s+One city")
+  expect_no_match(html, "??", fixed = TRUE)
+  whole <- deck(file, short = FALSE)
+  expect_match(gsub("(?s)<aside class=\"notes\">.*?</aside>", "", whole, perl = TRUE), "only for the notes", fixed = TRUE)
+})
+
+test_that("a letter takes its details from the report and prints nothing else", {
+  skip_without_typst()
+  file <- write_in(sub("^author: Ada$", "author: {name: Ada Lovelace, email: ada@example.com, affiliation: Somewhere}", report), "report.Rmd")
+  letter <- file.path(dirname(file), "letter.Rmd")
+  writeLines(c(
+    "---", "abstract: Not for a letter.", "keywords: [not, this]", "letter:", "  about: report.Rmd", "  to: |", "    The Editor", "    The Journal",
+    "  closing: Yours sincerely,", "---", "", "Dear Editor,", "", "Thank you."
+  ), letter)
+  old <- setwd(dirname(file))
+  on.exit(setwd(old))
+  rmarkdown::render(letter, folio_pdf(keep_typ = TRUE), quiet = TRUE)
+  typ <- paste(readLines(sub("Rmd$", "typ", letter), encoding = "UTF-8"), collapse = "\n")
+  typ <- substr(typ, regexpr("#show: folio-page", typ, fixed = TRUE), nchar(typ))
+  expect_match(typ, "title: [A report]", fixed = TRUE)
+  expect_match(typ, "Ada Lovelace", fixed = TRUE)
+  expect_match(typ, "from: ([Somewhere], [ada\\@example.com], )", fixed = TRUE)
+  expect_match(typ, "to: ([The Editor], [The Journal], )", fixed = TRUE)
+  expect_match(typ, "Yours sincerely,", fixed = TRUE)
+  expect_no_match(typ, "Not for a letter", fixed = TRUE)
+  expect_no_match(typ, "keywords:", fixed = TRUE)
 })
 
 test_that("accents and other alphabets in a table reach both formats", {

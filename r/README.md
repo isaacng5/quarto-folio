@@ -1,6 +1,6 @@
 # foliodown
 
-[folio](https://github.com/isaacng5/quarto-folio) for R Markdown. Press Knit and get a web page with the contents on one side, every figure and table on the other, and light, dark and paper colours to read it in. Or a PDF that looks the same.
+[folio](https://github.com/isaacng5/quarto-folio) for R Markdown. Press Knit and get a web page with the contents on one side, every figure and table on the other, and light, dark and paper colours to read it in. Or a PDF or Word document that looks the same, or a talk made from the same file.
 
 **[See what it looks like](https://isaacng5.github.io/quarto-folio/)**
 
@@ -19,9 +19,11 @@ Then, at the top of your `.Rmd`:
 output:
   foliodown::folio_html: default
   foliodown::folio_pdf: default
+  foliodown::folio_slides: default
+  foliodown::folio_docx: default
 ```
 
-Knit makes the first one. The arrow next to the button offers both. In RStudio there is also a starter file under New File, R Markdown, From Template, folio.
+Knit makes the first one. The arrow next to the button offers them all. In RStudio there are also starter files under New File, R Markdown, From Template: folio, folio slides and folio letter.
 
 You need RStudio 2023.06 or newer for the page, and 2024.09 or newer for the PDF, which brings the tool that draws it. There is no LaTeX to install. Without RStudio, install [Quarto](https://quarto.org/docs/get-started/) 1.5 or newer, which has the same tools inside.
 
@@ -34,9 +36,33 @@ Write as you always have. These get you the most out of it:
 - **Refer to things** with `\@ref(fig:ozone)` and `\@ref(tab:months)`, as in bookdown, or with `@fig-ozone` and `@tbl-months`, as in Quarto.
 - **Tabs** (`{.tabset}`) and Quarto's callout boxes (`::: {.callout-note}`) both work.
 
+## Slides
+
+`folio_slides` next to `folio_html` or `folio_pdf` makes a short version of your report. Each paragraph becomes its main sentence, each chart and table gets a slide, and the full text goes into your speaker notes. Press S to see them. On its own, it makes a talk from exactly what you write: one `#` for a section, two for a slide. [More about the slides](https://github.com/isaacng5/quarto-folio#slides).
+
+## Letters
+
+A `letter` block at the top of the document turns `folio_pdf` into a letter:
+
+```yaml
+output: foliodown::folio_pdf
+letter:
+  about: report.Rmd
+  to: |
+    The Editor
+    The Journal
+  closing: "Yours sincerely,"
+```
+
+`about` takes the title, your name and your address from the report. Without one, use `title`, `author` and `from`.
+
+## Word
+
+`folio_docx` makes a Word document that looks like the PDF and can be edited like any other. For a journal's own template, set `reference_docx`, and folio's styling switches off. Tables made with kableExtra don't work in Word. That's a limit of kableExtra's.
+
 ## Options
 
-For both, under the format's name:
+For the page and the PDF, under the format's name:
 
 | | |
 |:--|:--|
@@ -47,7 +73,9 @@ For both, under the format's name:
 
 Only for the page: `code_folding` (`none`, `show` or `hide`), `self_contained`, `css`, and whatever else `html_document` takes. Only for the PDF: `paper` (`a4`, `us-letter` and so on).
 
-See `?foliodown::folio_html` and `?foliodown::folio_pdf` for the rest.
+For slides: `short`, `footer` and `incremental`.
+
+See `?foliodown::folio_html`, `?foliodown::folio_pdf`, `?foliodown::folio_slides` and `?foliodown::folio_docx` for the rest.
 
 ## Good to know
 
@@ -57,4 +85,4 @@ See `?foliodown::folio_html` and `?foliodown::folio_pdf` for the rest.
 
 ## Licence
 
-MIT. The page uses [Bootstrap](https://getbootstrap.com), [GLightbox](https://github.com/biati-digital/glightbox) and styles from [Quarto](https://quarto.org), all MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), and the author line on the page in [Literata](https://github.com/googlefonts/literata), both under the SIL Open Font License.
+MIT. The page uses [Bootstrap](https://getbootstrap.com), [GLightbox](https://github.com/biati-digital/glightbox), [reveal.js](https://revealjs.com), [Tabby](https://github.com/cferdinandi/tabby) and styles from [Quarto](https://quarto.org), all MIT. The PDF is set in fixed weights of [Inter](https://rsms.me/inter/), and the author line on the page in [Literata](https://github.com/googlefonts/literata), both under the SIL Open Font License.

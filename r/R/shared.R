@@ -62,13 +62,14 @@ hook_figure <- function(x, options) {
   } else {
     img <- picture(x, options)
   }
+  side <- if (align %in% c("left", "center", "right")) paste0(' align="', align, '"')
+  if (!named && alone && !is.null(side)) return(paste0("\n\n::::: {.folio-side", side, "}\n", img, "\n:::::\n\n"))
   if (!named) return(if (alone) paste0("\n\n", img, "<!-- -->\n\n") else img)
 
   id <- paste0(
     options$label, if (options$fig.num > 1 && options$fig.show == "asis") paste0("-", options$fig.cur)
   )
   if (!grepl("^fig-", id)) id <- paste0(options$fig.lp %||% "fig:", id)
-  side <- if (align %in% c("left", "right")) paste0(' align="', align, '"')
   paste0(
     if (first) paste0("\n\n::::: {.folio-figure #", id, side, "}\n"),
     img,

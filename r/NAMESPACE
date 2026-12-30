@@ -1,2 +1,4 @@
+export(folio_docx)
 export(folio_html)
 export(folio_pdf)
+export(folio_slides)

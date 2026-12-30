@@ -1,0 +1,40 @@
+---
+title: "Title"
+subtitle: "One line on what it shows"
+author: "Your name"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output: foliodown::folio_slides
+folio-mode: light
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+```
+
+# Introduction
+
+## How this works
+
+- One `#` starts a section, and two start a slide
+- Anything too long rolls up when you press Next
+- Press S for your notes, F for full screen and D for other colours
+
+::: notes
+Only you see this. It opens in a second window when you press S.
+:::
+
+# Results
+
+## Faster cars need much longer to stop
+
+```{r cars, fig.cap="Stopping distance against speed. Each point is one car."}
+plot(cars, pch = 19, col = "#2A4A3A", xlab = "Speed (mph)", ylab = "Distance (feet)", bty = "n")
+```
+
+## The slowest cars
+
+```{r slowest, tab.cap="Speeds are in miles per hour, distances in feet."}
+head(cars, 4)
+```
+
+## A heading with nothing under it fills the slide

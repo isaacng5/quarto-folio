@@ -35,8 +35,21 @@ Quarto 1.5 or newer. Interactive widgets cannot be printed. Tables from gt can,
 and so can those from kableExtra if the document says
 \code{always_allow_html: true}.
 }
+\section{Letters}{
+A \code{letter} field at the top of the document turns the PDF into a letter:
+\preformatted{letter:
+  about: report.Rmd
+  to: |
+    The Editor
+    The Journal
+  closing: "Yours sincerely,"}
+\code{about} takes the title, your name, affiliation and email from another
+document, and you can leave it out and use \code{title}, \code{author} and
+\code{from} instead. \code{card: false} drops the shaded box around your name, and
+\code{signature} takes a picture of yours.
+}
 \value{An R Markdown output format, for the \code{output} field of a document.}
-\seealso{\code{\link{folio_html}}}
+\seealso{\code{\link{folio_html}}, \code{\link{folio_slides}}}
 \examples{
 \dontrun{
 rmarkdown::render("report.Rmd", foliodown::folio_pdf(mode = "paper"))

@@ -1,0 +1,4 @@
+name: folio letter
+description: >
+  A letter in the folio style, as a PDF.
+create_dir: false

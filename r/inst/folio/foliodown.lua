@@ -1,4 +1,6 @@
-local html = FORMAT:match("html") ~= nil
+local slides = FORMAT:match("revealjs") ~= nil
+local word = FORMAT:match("docx") ~= nil
+local html = slides or FORMAT:match("html") ~= nil
 local str = pandoc.utils.stringify
 local NBSP = "\u{a0}"
 
@@ -58,7 +60,13 @@ local function has_number(inlines)
 end
 
 local captions = 0
+local function side_in(content)
+  local side
+  pandoc.Blocks(content):walk({ Image = function(i) side = side or i.attributes["fig-align"] end })
+  return ({ left = "left", center = "center", right = "right" })[side or ""]
+end
 local function float(kind, id, caption, body, numbered, align)
+  align = align or kind == "fig" and side_in(body) or nil
   caption = caption and pandoc.Blocks(caption) or pandoc.Blocks({})
   local words = caption[1] and caption[1].content or pandoc.Inlines({})
   local mark = unmark(words)
@@ -67,6 +75,14 @@ local function float(kind, id, caption, body, numbered, align)
   local no = numbered and number(kind, id)
   if caption[1] then caption[1] = pandoc.Plain(words) end
 
+  if word then
+    if no then
+      words:insert(1, pandoc.Str(names[kind] .. NBSP .. no .. ":"))
+      words:insert(2, pandoc.Space())
+    end
+    local cap = #words > 0 and pandoc.Div({ pandoc.Plain(words) }, pandoc.Attr("", { "folio-caption" })) or pandoc.Blocks({})
+    return pandoc.Blocks({ pandoc.Div(kind == "tab" and join(cap, body) or join(body, cap), pandoc.Attr(id, { "folio-float", "folio-" .. style[kind] }, align and { ["fig-align"] = align } or {})) })
+  end
   if html then
     local class = "quarto-float-" .. style[kind]
     captions = captions + 1
@@ -80,15 +96,20 @@ local function float(kind, id, caption, body, numbered, align)
       raw('<figcaption class="quarto-float-caption-' .. (kind == "tab" and "top" or "bottom") .. ' quarto-float-caption ' .. class .. '" id="' .. cap_id .. '">'),
       caption, raw("</figcaption>")) or pandoc.Blocks({})
     return join(
-      raw('<div' .. (id ~= "" and ' id="' .. esc(id) .. '"' or "") .. ' class="quarto-float quarto-figure quarto-figure-' .. (align or "center") .. '">\n<figure class="quarto-float ' .. class .. ' figure">'),
+      raw('<div' .. (id ~= "" and ' id="' .. esc(id) .. '"' or "") .. ' class="quarto-float quarto-figure quarto-figure-' .. (align or "left") .. '">\n<figure class="quarto-float ' .. class .. ' figure">'),
       kind == "tab" and cap or pandoc.Blocks({}),
       raw('<div' .. (#words > 0 and ' aria-describedby="' .. cap_id .. '"' or "") .. '>'), body, raw("</div>"),
       kind == "fig" and cap or pandoc.Blocks({}),
       raw("</figure>\n</div>"))
   end
+  local open, close = "#figure([", "]"
+  if kind == "fig" then
+    open = "#figure(block(width: 100%, align(" .. (align or "left") .. ")[" .. ((align or "left") ~= "left" and "#metadata((folio-side: " .. align .. "))" or "")
+    close = "])"
+  end
   return join(
-    raw("#figure(["), body,
-    raw("], caption: figure.caption(position: " .. (kind == "tab" and "top" or "bottom") .. ", ["), caption,
+    raw(open), body,
+    raw(close .. ", caption: figure.caption(position: " .. (kind == "tab" and "top" or "bottom") .. ", ["), caption,
     raw(']), kind: "quarto-float-' .. style[kind] .. '", supplement: "' .. names[kind] .. '"' .. (no and "" or ", numbering: none") .. ")" .. (no and id ~= "" and " <" .. id .. ">" or "")))
 end
 
@@ -126,6 +147,13 @@ local tabsets = 0
 local function tabs(list, kind)
   if not html then
     local out = pandoc.Blocks({})
+    if word then
+      for _, tab in ipairs(list) do
+        out:insert(pandoc.Div({ pandoc.Para(tab.title) }, pandoc.Attr("", {}, { ["custom-style"] = "Tab Title" })))
+        out:extend(tab.content)
+      end
+      return out
+    end
     for _, tab in ipairs(list) do
       out:insert(pandoc.Plain({ inline("#folio-tab["), pandoc.Span(tab.title), inline("]") }))
       out:extend(tab.content)
@@ -133,6 +161,20 @@ local function tabs(list, kind)
     return out
   end
   tabsets = tabsets + 1
+  if slides then
+    local heads, out = pandoc.Inlines({}), pandoc.Blocks({})
+    local first = 1
+    for i, tab in ipairs(list) do if tab.active then first = i end end
+    for i, tab in ipairs(list) do
+      local id = "tabset-" .. tabsets .. "-" .. i
+      heads:insert(inline('<li><a' .. (i == first and " data-tabby-default" or "") .. ' href="#' .. id .. '">'))
+      heads:extend(tab.title)
+      heads:insert(inline("</a></li>"))
+      out:extend(join(raw('<div id="' .. id .. '">'), tab.content, raw("</div>")))
+    end
+    return join(raw('<div class="panel-tabset">\n<ul id="tabset-' .. tabsets .. '" class="panel-tabset-tabby">'), pandoc.Plain(heads),
+      raw('</ul>\n<div class="tab-content">'), out, raw("</div>\n</div>"))
+  end
   local on = 1
   for i, tab in ipairs(list) do if tab.active then on = i end end
   local heads, out = pandoc.Inlines({}), pandoc.Blocks({})
@@ -194,8 +236,14 @@ local function callout(d, kind)
   elseif body[1] and body[1].t == "Header" then title = body:remove(1).content end
   title = title or pandoc.Inlines({ pandoc.Str(callouts[kind][1]) })
   body = deep(body)
+  if word then return pandoc.Div(join(pandoc.Plain(title), body), pandoc.Attr(d.identifier, { "folio-note" }, { kind = kind })) end
   if not html then
-    return join(raw("#callout(title: ["), pandoc.Plain(title), raw('], icon_color: rgb("' .. callouts[kind][2] .. '"), body: ['), body, raw("])"))
+    return join(raw("#callout(title: ["), pandoc.Plain(title), raw('], icon: ' .. (d.attributes.icon == "false" and "none" or "[]") .. ', icon_color: rgb("' .. callouts[kind][2] .. '"), body: ['), body, raw("])"))
+  end
+  if slides then
+    return join(
+      raw('<div class="callout callout-' .. kind .. ' callout-titled callout-style-default"' .. (d.identifier ~= "" and ' id="' .. esc(d.identifier) .. '"' or "") .. '>\n<div class="callout-body">\n<div class="callout-title">\n<div class="callout-icon-container"><i class="callout-icon"></i></div>'),
+      pandoc.Para({ pandoc.Strong(title) }), raw('</div>\n<div class="callout-content">'), body, raw("</div>\n</div>\n</div>"))
   end
   local fold, id = d.attributes.collapse, ""
   if fold then
@@ -217,8 +265,8 @@ local function maths(m)
   local id = m.text:match("%(\\#(eq:[^ \t\r\n%)]+)%)")
   if not id then return nil end
   local no = number("eq", id)
-  m.text = m.text:gsub("[ \t\r\n]*%(\\#eq:[^ \t\r\n%)]+%)", function() return html and " \\tag{" .. no .. "}" or "" end)
-  if html then return pandoc.Span({ m }, pandoc.Attr(id)) end
+  m.text = m.text:gsub("[ \t\r\n]*%(\\#eq:[^ \t\r\n%)]+%)", function() return html and " \\tag{" .. no .. "}" or word and " \\qquad(" .. no .. ")" or "" end)
+  if html or word then return pandoc.Span({ m }, pandoc.Attr(id)) end
   return { inline('#math.equation(block: true, numbering: "(1)", ['), m, inline("])<" .. id .. ">") }
 end
 local function equation(r)
@@ -251,6 +299,11 @@ shape = {
   Div = function(d)
     if d.classes:includes("folio-figure") then return plot(d), false end
     if d.classes:includes("folio-table") then return other_table(d), false end
+    if d.classes:includes("folio-side") then
+      local side = d.attributes.align
+      if html then return pandoc.Div(deep(d.content), pandoc.Attr("", {}, { style = "text-align: " .. side })), false end
+      return deep(d.content:walk({ Image = function(i) i.attributes["fig-align"] = side return i end })), false
+    end
     if d.classes:includes("figure") then
       local done = widget(d)
       if done then return done, false end
@@ -323,7 +376,7 @@ shape = {
   end,
   CodeBlock = function(c)
     local source = c.classes:find_if(function(k) return sources:includes(k) end)
-    if not html or not source or c.classes:includes("fold-none") then return nil end
+    if not html or slides or not source or c.classes:includes("fold-none") then return nil end
     local how = c.classes:includes("fold-show") and "show" or c.classes:includes("fold-hide") and "hide" or fold
     if how == "none" then return nil end
     return join(raw('<details class="code-fold"' .. (how == "show" and " open" or "") .. "><summary>Code</summary>"), c, raw("</details>")), false
@@ -339,7 +392,10 @@ shape = {
       math.text = math.text .. " (\\#eq:" .. label:sub(4) .. ")"
       return pandoc.Para(maths(math)), false
     end
-    if html and image_only(p) then return pandoc.Div({ p }, pandoc.Attr("", { "folio-picture" })) , false end
+    if html and image_only(p) then
+      local side = side_in({ p })
+      return pandoc.Div({ p }, pandoc.Attr("", { "folio-picture" }, side and { style = "text-align: " .. side } or {})), false
+    end
   end,
 }
 
@@ -358,6 +414,10 @@ local function number_sections(blocks, wanted)
       entry.no = table.concat(at, ".")
       if html then
         h.content:insert(1, pandoc.Span({ pandoc.Str(entry.no) }, pandoc.Attr("", { "header-section-number" })))
+        h.content:insert(2, pandoc.Space())
+      elseif word then
+        entry.title = h.content:clone()
+        h.content:insert(1, pandoc.Str(entry.no))
         h.content:insert(2, pandoc.Space())
       end
     end
@@ -476,6 +536,7 @@ function Pandoc(doc)
     own = "light"
   end
   meta["folio-mode"] = own
+  if meta["folio-fold"] ~= nil and str(meta["folio-fold"]) == "false" then meta["folio-no-fold"] = true end
   if meta.author then
     local who, places = people(meta.author)
     meta["by-author"], meta["folio-places"] = who, places

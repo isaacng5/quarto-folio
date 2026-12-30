@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="$if(lang)$$lang$$else$en$endif$"$if(dir)$ dir="$dir$"$endif$>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+$for(author-meta)$
+<meta name="author" content="$author-meta$">
+$endfor$
+$if(date-meta)$
+<meta name="dcterms.date" content="$date-meta$">
+$endif$
+$if(folio-keywords)$
+<meta name="keywords" content="$folio-keywords$">
+$endif$
+<title>$if(title-prefix)$$title-prefix$ – $endif$$pagetitle$</title>
+<script>(function(){var m="$folio-mode$";if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.mode=m;})();</script>
+$for(header-includes)$
+$header-includes$
+$endfor$
+$for(css)$
+<link rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body class="quarto-light">
+$for(include-before)$
+$include-before$
+$endfor$
+<div class="reveal">
+<div class="slides">
+$if(title)$
+<section id="title-slide" class="quarto-title-block">
+<h1 class="title">$title$</h1>
+$if(subtitle)$
+<p class="subtitle">$subtitle$</p>
+$endif$
+$if(by-author)$
+<div class="quarto-title-authors">
+$for(by-author)$
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">$by-author.name.literal$</div>
+$for(by-author.affiliations)$
+<p class="quarto-title-affiliation">$by-author.affiliations.name$</p>
+$endfor$
+</div>
+$endfor$
+</div>
+$endif$
+$if(date)$
+<p class="date">$date$</p>
+$endif$
+</section>
+$endif$
+$body$
+</div>
+$if(footer)$
+<div class="footer footer-default">$footer$</div>
+$endif$
+</div>
+$if(mathjax)$
+<script>(function(){if(!document.querySelector(".math"))return;var s=document.createElement("script");s.src="$mathjax-url$";document.head.appendChild(s);})();</script>
+$endif$
+<script>
+Reveal.initialize({
+  width: 1280, height: 720, margin: 0, minScale: 0.1, maxScale: 4, center: false, controls: false, progress: false,
+  slideNumber: "c", hash: true, history: true, transition: "none", backgroundTransition: "none", navigationMode: "linear",
+  pdfSeparateFragments: false, jumpToSlide: true, plugins: [FolioSlides, RevealNotes]
+});
+(function () {
+  document.querySelectorAll(".panel-tabset-tabby").forEach(function (t) { new Tabby("#" + t.id); });
+  if (!window.jQuery) return;
+  function tell(name, slide) { if (slide) window.jQuery(slide).trigger(name); }
+  Reveal.on("slidechanged", function (e) { tell("hidden", e.previousSlide); tell("shown", e.currentSlide); tell("slideenter", e.currentSlide); });
+  Reveal.on("ready", function (e) { tell("shown", e.currentSlide); tell("slideenter", e.currentSlide); });
+})();
+</script>
+$for(include-after)$
+$include-after$
+$endfor$
+</body>
+</html>

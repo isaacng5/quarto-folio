@@ -1,0 +1,20 @@
+---
+title: "What the letter is about"
+author: "Your name"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output: foliodown::folio_pdf
+letter:
+  from: |
+    Your address
+    Your email
+  to: |
+    Their name
+    Their address
+  closing: "Yours sincerely,"
+---
+
+Dear Name,
+
+Write as you normally would. To take the title, your name and your address from a report instead, add `about: report.Rmd` under `letter` and delete the lines it replaces.
+
+Thank you for reading it.

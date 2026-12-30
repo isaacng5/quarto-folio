@@ -59,6 +59,9 @@ pre.numberSource code > span > a:first-child::before
 pre.numberSource { margin-left: 3em;  padding-left: 4px; }
 </style>
 <script>(function(){var m="$folio-mode$";try{var s=localStorage.getItem("folio-mode");if(s==="light"||s==="dark"||s==="paper")m=s;}catch(e){}if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.mode=m;})();</script>
+$if(folio-no-fold)$
+<script>document.documentElement.classList.add("folio-no-fold");</script>
+$endif$
 $for(header-includes)$
 $header-includes$
 $endfor$

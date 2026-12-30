@@ -6,3 +6,14 @@ options:
     enumCaseInsensitive: true
     default: light
     description: "The colours a reader sees first. auto follows the reader's own system setting. Readers can still switch, and their choice wins."
+  folio-fold:
+    type: boolean
+    default: true
+    description: "Fold long tables, code, captions and author lists on the web page, with a button that shows the rest. false shows everything. To leave one thing alone, give it the class folio-no-fold."
+  folio-slides:
+    type: string
+    enum: [short, full]
+    description: "For slides. short turns a report into a talk: main sentences, one chart or table to a slide, and the full text in the speaker notes. full keeps every word. By default, a document that also makes a page, PDF or Word file is shortened."
+  letter:
+    type: object
+    description: "Turns the PDF into a letter. Takes from, to, closing, signature, about (a report to take the title, name and address from) and card (false for no shaded box)."

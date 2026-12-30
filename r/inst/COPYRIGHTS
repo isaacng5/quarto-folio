@@ -13,6 +13,10 @@ inst/folio/bootstrap.min.js
 inst/folio/glightbox.min.js
   GLightbox, copyright Biati Digital, MIT licence
 
+inst/folio/icons, and the same five shapes in typst-template.typ
+  Bootstrap Icons, copyright The Bootstrap Authors, MIT licence,
+  https://icons.getbootstrap.com
+
 inst/folio/fonts
   Fixed weights cut from Inter, copyright The Inter Project Authors, under the
   SIL Open Font License 1.1 in inst/folio/fonts/OFL.txt, https://rsms.me/inter/
@@ -21,3 +25,14 @@ inst/folio/literata
   Literata Italic, copyright The Literata Project Authors, under the SIL Open
   Font License 1.1 in inst/folio/literata/OFL.txt,
   https://github.com/googlefonts/literata
+
+inst/folio/slides/reveal.js, notes.js and part of slides.css
+  reveal.js, copyright Hakim El Hattab and reveal.js contributors, MIT licence,
+  https://revealjs.com. slides.css also holds Quarto's slide styles, copyright
+  Posit Software, PBC, MIT licence, https://quarto.org
+
+inst/folio/slides/tabby.min.js
+  Tabby, copyright Chris Ferdinandi, MIT licence, https://github.com/cferdinandi/tabby
+
+inst/folio/slides/*.woff2
+  Fixed weights cut from Inter, as above

@@ -9,6 +9,11 @@ abstract: |
 format:
   folio-html: default
   folio-typst: default
+  folio-revealjs: default
+  folio-docx:
+    fig-width: 7.5
+    fig-height: 4
+    fig-dpi: 300
 execute:
   echo: false
   warning: false

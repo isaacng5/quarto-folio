@@ -1,0 +1,5 @@
+name: FolioSlides
+script:
+  - slides.js
+stylesheet:
+  - fonts.css

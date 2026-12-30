@@ -47,7 +47,8 @@ Tabs (\code{.tabset}) and Quarto's callouts (\code{.callout-note} and the others
 both work.
 }
 \value{An R Markdown output format, for the \code{output} field of a document.}
-\seealso{\code{\link{folio_pdf}} for a PDF that looks the same.}
+\seealso{\code{\link{folio_pdf}} for a PDF that looks the same, and
+\code{\link{folio_slides}} for a talk.}
 \examples{
 \dontrun{
 rmarkdown::render("report.Rmd", foliodown::folio_html(mode = "paper"))

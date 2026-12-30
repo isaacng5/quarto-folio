@@ -1,12 +1,12 @@
 Package: foliodown
 Title: Easy to Read Reports from R Markdown
-Version: 1.3.5
+Version: 1.4.0
 Authors@R: 
     person("Isaac", "Ng", , "isaacng5@users.noreply.github.com", role = c("aut", "cre", "cph"))
 Description: R Markdown formats in the folio style. A document becomes a web
     page with the contents on one side, every figure and table on the other, and
-    light, dark and paper colours to read it in, or a PDF that looks the same.
-    Works with the Knit button.
+    light, dark and paper colours to read it in, a PDF or Word document that
+    looks the same, or a talk with speaker notes. Works with the Knit button.
 License: MIT + file LICENSE
 Copyright: file inst/COPYRIGHTS
 URL: https://github.com/isaacng5/quarto-folio
