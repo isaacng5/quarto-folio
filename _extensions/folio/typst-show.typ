@@ -71,6 +71,9 @@ $endif$
 $if(fontsize)$
   fontsize: $fontsize$,
 $endif$
+$if(folio-faces)$
+  faces: ($for(folio-faces)$("$folio-faces.letters$", "$folio-faces.font$"), $endfor$),
+$endif$
 $if(section-numbering)$
   section-numbering: "$section-numbering$",
 $endif$
