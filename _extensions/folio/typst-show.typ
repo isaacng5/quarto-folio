@@ -31,6 +31,13 @@ $endif$
 $if(abstract)$
   abstract: [$abstract$],
 $endif$
+$if(folio-letter)$
+  letter: (
+    from: ($for(folio-from)$[$folio-from$], $endfor$),
+    to: ($for(folio-to)$[$folio-to$], $endfor$),
+    plain: $if(folio-plain)$true$else$false$endif$,
+  ),
+$endif$
   labels: (
 $if(labels.authors)$
     authors: [$labels.authors$],

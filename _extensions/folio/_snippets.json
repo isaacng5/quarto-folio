@@ -33,6 +33,67 @@
       "$0"
     ]
   },
+  "New folio document with everything": {
+    "prefix": "document-all",
+    "description": "One file that makes a web page, a PDF and a talk. The talk is a short version, with the full text in the speaker notes.",
+    "body": [
+      "---",
+      "title: \"${1:Title}\"",
+      "subtitle: \"${2:One line on what it shows}\"",
+      "author: \"${3:Your name}\"",
+      "date: today",
+      "format:",
+      "  folio-html: default",
+      "  folio-typst: default",
+      "  folio-revealjs: default",
+      "folio-mode: ${4|light,paper,dark,auto|}",
+      "---",
+      "",
+      "$0"
+    ]
+  },
+  "New folio slides": {
+    "prefix": "slides",
+    "description": "A talk. One # starts a section and two start a slide.",
+    "body": [
+      "---",
+      "title: \"${1:Title}\"",
+      "subtitle: \"${2:One line on what it shows}\"",
+      "author: \"${3:Your name}\"",
+      "date: today",
+      "format: folio-revealjs",
+      "folio-mode: ${4|light,paper,dark,auto|}",
+      "---",
+      "",
+      "# ${5:Introduction}",
+      "",
+      "## ${6:The point of this slide}",
+      "",
+      "$0"
+    ]
+  },
+  "New folio letter": {
+    "prefix": "letter",
+    "description": "A letter, as a PDF.",
+    "body": [
+      "---",
+      "title: \"${1:What it is about}\"",
+      "author: \"${2:Your name}\"",
+      "date: today",
+      "format: folio-typst",
+      "letter:",
+      "  from: |",
+      "    ${3:Your address}",
+      "  to: |",
+      "    ${4:Their name and address}",
+      "  closing: \"${5:Yours sincerely,}\"",
+      "---",
+      "",
+      "Dear ${6:Name},",
+      "",
+      "$0"
+    ]
+  },
   "Figure from code": {
     "prefix": "figure",
     "description": "A numbered figure. The first sentence of the caption becomes its title in the side panel.",
@@ -60,6 +121,16 @@
     "description": "A numbered figure from an image file. The first sentence of the caption becomes its title in the side panel.",
     "body": [
       "![${1:Short title}. ${2:What the reader should notice.}](${3:image.png}){#fig-${4:name}}",
+      "$0"
+    ]
+  },
+  "Speaker notes": {
+    "prefix": "notes",
+    "description": "Words only you see. Press S while presenting.",
+    "body": [
+      "::: {.notes}",
+      "${1:What to say.}",
+      ":::",
       "$0"
     ]
   }
